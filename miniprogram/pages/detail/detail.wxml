@@ -1,0 +1,42 @@
+<view class="container" wx:if="{{deal}}">
+  <swiper wx:if="{{deal.images.length > 0}}" class="image-swiper" indicator-dots>
+    <swiper-item wx:for="{{deal.images}}" wx:key="*this">
+      <image src="{{item}}" mode="aspectFill" class="deal-image" />
+    </swiper-item>
+  </swiper>
+  <view wx:else class="image-placeholder">
+    <text>{{deal.category1 === '银行卡' ? '🏦' : deal.category1 === '加油' ? '⛽' : '🛒'}}</text>
+  </view>
+
+  <view class="info-card">
+    <view class="title">{{deal.title}}</view>
+    <view class="discount-label" wx:if="{{deal.discount_label}}">{{deal.discount_label}}</view>
+    <view class="meta">
+      <text class="category">{{deal.category1}} · {{deal.category2}}</text>
+      <text class="expire" wx:if="{{deal.expire_at}}">有效期至 {{deal.expire_at}}</text>
+    </view>
+    <view class="description">{{deal.description}}</view>
+  </view>
+
+  <view class="action-bar">
+    <button class="btn-save {{isSaved ? 'saved' : ''}}" bindtap="onToggleSave">
+      {{isSaved ? '❤️ 已收藏' : '🤍 收藏'}}
+    </button>
+    <button class="btn-share" open-type="share">📤 分享</button>
+  </view>
+
+  <view class="comments-section">
+    <view class="section-title">评论 ({{comments.length}})</view>
+    <view class="comment-input-row">
+      <input class="comment-input" placeholder="写下你的看法..." value="{{commentInput}}" bindinput="onCommentInput" />
+      <button class="btn-comment-submit" bindtap="onSubmitComment">发送</button>
+    </view>
+    <view class="comment-list">
+      <view wx:for="{{comments}}" wx:key="_id" class="comment-item">
+        <view class="comment-content">{{item.content}}</view>
+        <view class="comment-time">{{item.created_at}}</view>
+      </view>
+      <view wx:if="{{comments.length === 0}}" class="no-comment">暂无评论，快来抢沙发</view>
+    </view>
+  </view>
+</view>

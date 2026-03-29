@@ -1,0 +1,36 @@
+.container { background: var(--bg); }
+.image-swiper { width: 100%; height: 400rpx; }
+.deal-image { width: 100%; height: 400rpx; }
+.image-placeholder {
+  width: 100%; height: 300rpx; background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center; font-size: 100rpx;
+}
+.info-card { background: var(--white); padding: 32rpx; margin-bottom: 16rpx; }
+.title { font-size: 34rpx; font-weight: bold; line-height: 1.5; }
+.discount-label {
+  display: inline-block; margin-top: 12rpx;
+  background: #fff0e8; color: var(--primary);
+  font-weight: bold; font-size: 28rpx;
+  padding: 6rpx 16rpx; border-radius: 8rpx;
+}
+.meta { margin-top: 16rpx; font-size: 24rpx; color: var(--text-sub); }
+.expire { margin-left: 24rpx; color: var(--danger); }
+.description { margin-top: 20rpx; font-size: 28rpx; color: var(--text-main); line-height: 1.7; }
+.action-bar { display: flex; gap: 24rpx; padding: 24rpx; background: var(--white); margin-bottom: 16rpx; }
+.btn-save, .btn-share {
+  flex: 1; border-radius: 48rpx; font-size: 28rpx;
+  border: 2rpx solid var(--primary); color: var(--primary); background: var(--white);
+}
+.btn-save.saved { background: var(--primary); color: var(--white); }
+.comments-section { background: var(--white); padding: 32rpx; }
+.section-title { font-size: 30rpx; font-weight: bold; margin-bottom: 20rpx; }
+.comment-input-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 24rpx; }
+.comment-input {
+  flex: 1; border: 1rpx solid var(--border); border-radius: 48rpx;
+  padding: 12rpx 24rpx; font-size: 26rpx;
+}
+.btn-comment-submit { background: var(--primary); color: var(--white); border-radius: 48rpx; font-size: 26rpx; padding: 12rpx 28rpx; }
+.comment-item { padding: 16rpx 0; border-bottom: 1rpx solid var(--border); }
+.comment-content { font-size: 28rpx; }
+.comment-time { font-size: 22rpx; color: var(--text-sub); margin-top: 6rpx; }
+.no-comment { text-align: center; color: var(--text-sub); padding: 40rpx 0; }
