@@ -1,0 +1,39 @@
+<view class="container">
+  <view class="login-section" wx:if="{{!userInfo}}">
+    <view class="avatar-placeholder">👤</view>
+    <view class="login-tip">登录后查看收藏和发布记录</view>
+    <button class="btn-login" bindtap="onLogin">微信一键登录</button>
+  </view>
+  <view wx:else>
+    <view class="user-info-card">
+      <image class="avatar" src="{{userInfo.avatarUrl || ''}}" mode="aspectFill"/>
+      <view class="user-text">
+        <view class="nickname">{{userInfo.nickName || '微信用户'}}</view>
+        <view class="deal-count">已发布 {{myDeals.length}} 条优惠</view>
+      </view>
+    </view>
+    <view class="tab-bar">
+      <view class="tab {{activeTab === 'saved' ? 'active' : ''}}" data-tab="saved" bindtap="onTabSwitch">我的收藏 ({{savedDeals.length}})</view>
+      <view class="tab {{activeTab === 'published' ? 'active' : ''}}" data-tab="published" bindtap="onTabSwitch">我的发布 ({{myDeals.length}})</view>
+    </view>
+    <view class="deal-list" wx:if="{{activeTab === 'saved'}}">
+      <view wx:for="{{savedDeals}}" wx:key="_id" class="deal-item" data-id="{{item._id}}" bindtap="onDealTap">
+        <view class="deal-title">{{item.title}}</view>
+        <view class="deal-meta">{{item.category1}} · {{item.discount_label}}</view>
+      </view>
+      <view class="empty" wx:if="{{savedDeals.length === 0}}">暂无收藏</view>
+    </view>
+    <view class="deal-list" wx:if="{{activeTab === 'published'}}">
+      <view wx:for="{{myDeals}}" wx:key="_id" class="deal-item" data-id="{{item._id}}" bindtap="onDealTap">
+        <view class="deal-title">{{item.title}}</view>
+        <view class="deal-meta">
+          {{item.category1}} ·
+          <text class="status status-{{item.status}}">
+            {{item.status === 'pending' ? '审核中' : item.status === 'approved' ? '已上线' : '未通过'}}
+          </text>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{myDeals.length === 0}}">暂无发布记录</view>
+    </view>
+  </view>
+</view>
