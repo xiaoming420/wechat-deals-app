@@ -10,15 +10,7 @@ const call = (name, data = {}) => {
       name,
       data,
       success: res => {
-        // 云函数返回结构: { result: { code, message, data } }
-        const result = res.result
-        if (result.code === 0) {
-          resolve(result.data)
-        } else {
-          console.error(`云函数 ${name} 返回错误`, result)
-          wx.showToast({ title: result.message || '请求失败，请重试', icon: 'none' })
-          reject(new Error(result.message || 'Cloud function error'))
-        }
+        resolve(res.result)
       },
       fail: err => {
         console.error(`云函数 ${name} 调用失败`, err)

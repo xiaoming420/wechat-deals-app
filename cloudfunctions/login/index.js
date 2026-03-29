@@ -28,13 +28,7 @@ exports.main = async (event, context) => {
       })
     }
 
-    return {
-      code: 0,
-      message: 'success',
-      data: {
-        openid: OPENID
-      }
-    }
+    return { openid: OPENID }
   } catch (error) {
     console.error('Login error:', error)
     return {
