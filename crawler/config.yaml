@@ -1,0 +1,4 @@
+xiaohongshu:
+  accounts: []          # 在此填写账号主页 URL，例如：
+                        # - https://www.xiaohongshu.com/user/profile/xxxxxxxxxxxxxxxxxxxxxxxx
+  max_posts_per_account: 20
