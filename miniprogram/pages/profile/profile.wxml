@@ -60,7 +60,8 @@
       <!-- 开启通知按钮 -->
       <view class="notify-section">
         <view class="notify-desc">开启后每天 18:00 推送订阅分类的新优惠</view>
-        <button class="btn-notify" bindtap="onEnableNotify">🔔 开启通知</button>
+        <button wx:if="{{!notifyEnabled}}" class="btn-notify" bindtap="onEnableNotify">🔔 开启通知</button>
+        <view wx:else class="notify-enabled-badge">✅ 已开启</view>
       </view>
 
       <!-- 分类列表 -->

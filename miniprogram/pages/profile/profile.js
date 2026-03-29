@@ -1,5 +1,5 @@
 const { call } = require('../../utils/api')
-const { ensureLogin } = require('../../utils/auth')
+const { ensureLogin, logout } = require('../../utils/auth')
 
 Page({
   data: {
@@ -62,11 +62,9 @@ Page({
   _maybeShowSubscribeTip() {
     const shown = wx.getStorageSync('subscription_tip_shown')
     if (!shown) {
+      wx.setStorageSync('subscription_tip_shown', true)
       this.setData({ showSubscribeTip: true })
-      setTimeout(() => {
-        this.setData({ showSubscribeTip: false })
-        wx.setStorageSync('subscription_tip_shown', true)
-      }, 3000)
+      setTimeout(() => this.setData({ showSubscribeTip: false }), 3000)
     }
   },
 
@@ -119,7 +117,6 @@ Page({
   },
 
   onLogout() {
-    const { logout } = require('../../utils/auth')
     logout()
     this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {} })
   },
