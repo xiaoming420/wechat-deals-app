@@ -2,7 +2,7 @@ const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
-exports.main = async (event, context) => {
+exports.main = async (event) => {
   try {
     const { OPENID } = cloud.getWXContext()
 
@@ -26,15 +26,15 @@ exports.main = async (event, context) => {
           deal_count: 0,
         }
       })
+    } else {
+      await db.collection('users').doc(OPENID).update({
+        data: { last_login_at: db.serverDate() }
+      })
     }
 
     return { openid: OPENID }
   } catch (error) {
     console.error('Login error:', error)
-    return {
-      code: -1,
-      message: error.message || 'login failed',
-      data: null
-    }
+    throw error
   }
 }

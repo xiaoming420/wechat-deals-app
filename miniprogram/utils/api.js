@@ -14,7 +14,7 @@ const call = (name, data = {}) => {
       },
       fail: err => {
         console.error(`云函数 ${name} 调用失败`, err)
-        wx.showToast({ title: '网络错误，请重试', icon: 'none' })
+        wx.showToast({ title: '请求失败，请重试', icon: 'none' })
         reject(err)
       }
     })
