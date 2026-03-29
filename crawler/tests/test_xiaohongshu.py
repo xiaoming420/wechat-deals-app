@@ -67,3 +67,25 @@ def test_parse_post_truncates_long_title_correctly():
     long_title = '这是一个非常非常非常非常非常非常非常非常非常非常非常非常非常非常长的标题超过五十个字符肯定会被截断'
     result = parse_post({**RAW_POST, 'title': long_title})
     assert result['title'] == long_title[:50]
+
+from unittest.mock import patch, MagicMock
+
+def test_fetch_accounts_returns_empty_when_no_accounts():
+    """config 中 accounts 为空时，返回空列表，不报错。"""
+    from xiaohongshu import XiaohongshuCrawler
+    crawler = XiaohongshuCrawler(accounts=[], cookies_path='nonexistent.json')
+    results = crawler.fetch_deals()
+    assert results == []
+
+def test_fetch_accounts_skips_on_page_error():
+    """单个账号页面加载失败时，跳过该账号，不影响其他账号。"""
+    from xiaohongshu import XiaohongshuCrawler
+    crawler = XiaohongshuCrawler(
+        accounts=['https://www.xiaohongshu.com/user/profile/bad'],
+        cookies_path='nonexistent.json',
+        max_posts=5,
+    )
+    with patch('xiaohongshu.sync_playwright') as mock_pw:
+        mock_pw.return_value.__enter__.return_value.chromium.launch.side_effect = Exception('browser error')
+        results = crawler.fetch_deals()
+    assert results == []
