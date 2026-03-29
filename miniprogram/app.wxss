@@ -1,0 +1,14 @@
+/* 全局 CSS 变量 */
+page {
+  --primary: #ff6b35;
+  --primary-light: #fff3ee;
+  --text-main: #222222;
+  --text-sub: #999999;
+  --bg: #f5f5f5;
+  --white: #ffffff;
+  --border: #eeeeee;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  background-color: var(--bg);
+  font-size: 28rpx;
+  color: var(--text-main);
+}
