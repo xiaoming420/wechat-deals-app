@@ -5,6 +5,9 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+TITLE_MAX_LEN = 50
+DESC_MAX_LEN = 100
+
 CATEGORY_MAP = [
     (['银行', '信用卡', '储蓄卡', '招行', '工行', '建行', '农行', '交行', '浦发', '民生', '光大', '中信'], '银行卡'),
     (['加油', '石化', '石油', '油卡', '加气'],                                                           '加油'),
@@ -15,11 +18,11 @@ CATEGORY_MAP = [
 
 def parse_post(raw: dict) -> dict:
     """将小红书帖子原始数据转换为 deals 集合格式。"""
-    title = raw.get('title', '').strip()[:50]
+    title = raw.get('title', '').strip()[:TITLE_MAX_LEN]
     category1 = _map_category(title)
     return {
         'title': title,
-        'description': raw.get('body', '').strip()[:100],
+        'description': raw.get('body', '').strip()[:DESC_MAX_LEN],
         'category1': category1,
         'category2': '',
         'discount_label': '',

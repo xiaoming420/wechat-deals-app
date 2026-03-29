@@ -18,7 +18,7 @@ def test_parse_post_returns_correct_structure():
     assert result['status'] == 'approved'
     assert result['created_by'] == 'system'
     assert result['is_promoted'] is False
-    assert isinstance(result['images'], list)
+    assert result['images'] == [RAW_POST['image_url']]
 
 def test_parse_post_maps_category_bank():
     result = parse_post({**RAW_POST, 'title': '招商银行信用卡优惠'})
@@ -52,3 +52,18 @@ def test_load_config_returns_account_list(tmp_path):
     config = load_config(str(config_file))
     assert config['xiaohongshu']['accounts'] == ['https://www.xiaohongshu.com/user/profile/aaa']
     assert config['xiaohongshu']['max_posts_per_account'] == 10
+
+def test_parse_post_maps_category_travel():
+    result = parse_post({**RAW_POST, 'title': '滴滴出行优惠券领取'})
+    assert result['category1'] == '出行'
+
+def test_parse_post_missing_image_url_returns_empty_list():
+    post = {**RAW_POST}
+    del post['image_url']
+    result = parse_post(post)
+    assert result['images'] == []
+
+def test_parse_post_truncates_long_title_correctly():
+    long_title = '这是一个非常非常非常非常非常非常非常非常非常非常非常非常非常非常长的标题超过五十个字符肯定会被截断'
+    result = parse_post({**RAW_POST, 'title': long_title})
+    assert result['title'] == long_title[:50]
