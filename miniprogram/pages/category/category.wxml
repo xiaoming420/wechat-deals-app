@@ -1,0 +1,28 @@
+<view class="container">
+  <view class="search-bar">
+    <input class="search-input" placeholder="搜索优惠标题..." value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearchConfirm" confirm-type="search"/>
+    <button class="search-btn" bindtap="onSearchConfirm">搜索</button>
+  </view>
+  <view class="category-grid" wx:if="{{!keyword}}">
+    <view wx:for="{{categories}}" wx:key="_id" class="category-item {{activeLevel1 && activeLevel1._id === item._id ? 'active' : ''}}" data-cat="{{item}}" bindtap="onLevel1Tap">
+      <text class="cat-icon">{{item.icon}}</text>
+      <text class="cat-name">{{item.name}}</text>
+    </view>
+  </view>
+  <view class="sub-category-list" wx:if="{{activeLevel1 && activeLevel1.children.length > 0}}">
+    <view wx:for="{{activeLevel1.children}}" wx:key="_id" class="sub-item" data-sub="{{item}}" bindtap="onLevel2Tap">
+      {{item.name}} >
+    </view>
+  </view>
+  <view class="deal-list" wx:if="{{deals.length > 0 || keyword}}">
+    <view wx:for="{{deals}}" wx:key="_id" class="deal-card" data-id="{{item._id}}" bindtap="onDealTap">
+      <view class="deal-info">
+        <view class="deal-title">{{item.title}}</view>
+        <view class="deal-meta">{{item.category1}} · {{item.category2}}</view>
+      </view>
+      <view class="deal-discount" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore}}">没有更多了</view>
+    <view class="no-result" wx:if="{{!loading && deals.length === 0 && keyword}}">未找到相关优惠</view>
+  </view>
+</view>

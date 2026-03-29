@@ -1,0 +1,17 @@
+.container { background: var(--bg); min-height: 100vh; }
+.search-bar { display: flex; padding: 16rpx 24rpx; background: var(--white); gap: 16rpx; border-bottom: 1rpx solid var(--border); }
+.search-input { flex: 1; border: 1rpx solid var(--border); border-radius: 40rpx; padding: 12rpx 24rpx; font-size: 26rpx; }
+.search-btn { background: var(--primary); color: var(--white); border-radius: 40rpx; font-size: 26rpx; padding: 0 28rpx; }
+.category-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16rpx; padding: 24rpx; background: var(--white); margin-bottom: 16rpx; }
+.category-item { display: flex; flex-direction: column; align-items: center; padding: 20rpx 0; border-radius: 12rpx; background: var(--bg); }
+.category-item.active { background: var(--primary-light); }
+.cat-icon { font-size: 48rpx; }
+.cat-name { font-size: 22rpx; color: var(--text-main); margin-top: 6rpx; }
+.sub-category-list { background: var(--white); padding: 0 24rpx; margin-bottom: 16rpx; }
+.sub-item { padding: 24rpx 0; border-bottom: 1rpx solid var(--border); font-size: 28rpx; color: var(--text-main); }
+.deal-list { padding: 0 16rpx; }
+.deal-card { background: var(--white); border-radius: 12rpx; padding: 24rpx; margin-bottom: 12rpx; display: flex; align-items: center; justify-content: space-between; }
+.deal-title { font-size: 28rpx; font-weight: bold; }
+.deal-meta { font-size: 22rpx; color: var(--text-sub); margin-top: 6rpx; }
+.deal-discount { background: #fff0e8; color: var(--primary); font-weight: bold; font-size: 24rpx; padding: 6rpx 14rpx; border-radius: 8rpx; flex-shrink: 0; }
+.no-more, .no-result { text-align: center; color: var(--text-sub); padding: 40rpx; }
