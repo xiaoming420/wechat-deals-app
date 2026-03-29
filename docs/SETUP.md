@@ -57,14 +57,18 @@ CLOUD_SECRET_KEY=xxxxxxxxxxxxxxx # 腾讯云 API 密钥 Key
 | `cloudfunctions/getExistingUrls` | 爬虫去重查询 |
 | `cloudfunctions/insertDeal` | 爬虫写入优惠 |
 | `cloudfunctions/expireDeals` | 定时下架过期优惠 |
+| `cloudfunctions/subscribeCategory` | 切换订阅/取消订阅分类 |
+| `cloudfunctions/dailyNotify` | 每日 18:00 推送订阅通知 |
 
-> 共 **11 个**云函数，全部部署完成后小程序才能正常运行。
+> 共 **13 个**云函数，全部部署完成后小程序才能正常运行。
 
 ---
 
 ## 第三步：设置定时触发器
 
-在云开发控制台为 `expireDeals` 云函数配置定时触发器：
+在云开发控制台为 `expireDeals` 和 `dailyNotify` 云函数配置定时触发器：
+
+### expireDeals 触发器
 
 1. 进入 **云开发控制台 → 云函数 → expireDeals → 触发器**
 2. 点击「新建触发器」
@@ -72,6 +76,23 @@ CLOUD_SECRET_KEY=xxxxxxxxxxxxxxx # 腾讯云 API 密钥 Key
    - 触发方式：**定时触发**
    - Cron 表达式：`0 2 * * *`（每天凌晨 2 点执行）
    - 备注：每日自动下架过期优惠
+
+### dailyNotify 触发器
+
+1. 进入 **云开发控制台 → 云函数 → dailyNotify → 触发器**
+2. 点击「新建触发器」
+3. 填写：
+   - 触发方式：**定时触发**
+   - Cron 表达式：`0 18 * * *`（每天 18:00）
+   - 备注：每日优惠订阅推送
+
+### 订阅消息模板 ID
+
+1. 进入 **微信公众平台 → 功能 → 订阅消息**，申请「商品优惠通知」类模板
+2. 审核通过后，将模板 ID 填入：
+   - `cloudfunctions/dailyNotify/index.js` 中的 `TMPL_ID` 常量
+   - `miniprogram/pages/profile/profile.js` 中的 `TMPL_ID` 常量
+3. 重新部署 `dailyNotify` 云函数
 
 ---
 
