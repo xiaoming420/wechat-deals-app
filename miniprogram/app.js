@@ -1,11 +1,18 @@
+import { CLOUD_ENV_ID } from './config.js'
+
 App({
   onLaunch() {
     wx.cloud.init({
-      env: 'your-env-id',   // 替换为你的云环境 ID（云开发控制台可查）
+      env: CLOUD_ENV_ID,
       traceUser: true,
     })
   },
+  onError(msg, instance) {
+    // Global error handler
+  },
   globalData: {
     userInfo: null,
+    openId: null,
+    isLoggedIn: false,
   }
 })
