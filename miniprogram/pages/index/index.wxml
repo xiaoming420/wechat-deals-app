@@ -1,0 +1,47 @@
+<view class="container">
+  <!-- 分类 Tab 栏 -->
+  <scroll-view class="tab-bar" scroll-x>
+    <view
+      wx:for="{{categories}}"
+      wx:key="name"
+      class="tab-item {{activeCategory === item.name ? 'active' : ''}}"
+      data-name="{{item.name}}"
+      bindtap="onTabChange"
+    >
+      <text>{{item.icon}} {{item.name}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 优惠列表 -->
+  <view class="deal-list">
+    <view
+      wx:for="{{deals}}"
+      wx:key="_id"
+      class="deal-card {{item.is_promoted ? 'promoted' : ''}}"
+      data-id="{{item._id}}"
+      bindtap="onDealTap"
+    >
+      <image
+        wx:if="{{item.images.length > 0}}"
+        class="deal-image"
+        src="{{item.images[0]}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="deal-image-placeholder">
+        <text>{{item.category1 === '银行卡' ? '🏦' : item.category1 === '加油' ? '⛽' : '🛒'}}</text>
+      </view>
+      <view class="deal-info">
+        <view class="deal-title">{{item.title}}</view>
+        <view class="deal-meta">
+          <text class="deal-category">{{item.category1}} · {{item.category2}}</text>
+          <text class="deal-expire" wx:if="{{item.expire_at}}">{{item.expire_at}}截止</text>
+        </view>
+        <view class="deal-discount-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+      </view>
+      <view class="promoted-tag" wx:if="{{item.is_promoted}}">推广</view>
+    </view>
+  </view>
+
+  <view class="loading-tip" wx:if="{{loading}}">加载中...</view>
+  <view class="no-more-tip" wx:if="{{!hasMore && deals.length > 0}}">没有更多了</view>
+</view>
