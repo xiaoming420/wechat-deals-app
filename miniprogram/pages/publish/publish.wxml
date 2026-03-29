@@ -1,0 +1,47 @@
+<view class="container">
+  <view class="form-group">
+    <view class="label">优惠标题 <text class="required">*</text></view>
+    <input class="input" placeholder="例：招商银行加油8折优惠" data-key="title" bindinput="onInput" value="{{form.title}}" maxlength="50"/>
+  </view>
+  <view class="form-group">
+    <view class="label">一级分类 <text class="required">*</text></view>
+    <picker range="{{categories}}" range-key="name" bindchange="onCategory1Change">
+      <view class="picker">{{form.category1 || '请选择分类'}}</view>
+    </picker>
+  </view>
+  <view class="form-group" wx:if="{{subCategories.length > 0}}">
+    <view class="label">二级分类</view>
+    <picker range="{{subCategories}}" range-key="name" bindchange="onCategory2Change">
+      <view class="picker">{{form.category2 || '请选择子分类（可选）'}}</view>
+    </picker>
+  </view>
+  <view class="form-group">
+    <view class="label">优惠标签</view>
+    <input class="input" placeholder="例：8折 / 满100减30" data-key="discount_label" bindinput="onInput" value="{{form.discount_label}}" maxlength="20"/>
+  </view>
+  <view class="form-group">
+    <view class="label">有效期</view>
+    <picker mode="date" bindchange="onDateChange">
+      <view class="picker">{{form.expire_at || '请选择有效期（可选）'}}</view>
+    </picker>
+  </view>
+  <view class="form-group">
+    <view class="label">详细描述</view>
+    <textarea class="textarea" placeholder="填写使用条件、具体优惠内容等..." data-key="description" bindinput="onInput" value="{{form.description}}" maxlength="500"/>
+  </view>
+  <view class="form-group">
+    <view class="label">上传图片（最多3张）</view>
+    <view class="image-list">
+      <view wx:for="{{form.images}}" wx:key="*this" class="image-item">
+        <image src="{{item}}" mode="aspectFill" class="preview-image"/>
+        <view class="remove-btn" data-index="{{index}}" bindtap="onRemoveImage">✕</view>
+      </view>
+      <view class="add-image-btn" bindtap="onChooseImage" wx:if="{{form.images.length < 3}}">
+        <text>{{uploading ? '上传中...' : '+ 添加图片'}}</text>
+      </view>
+    </view>
+  </view>
+  <button class="btn-submit" bindtap="onSubmit" disabled="{{submitting}}">
+    {{submitting ? '提交中...' : '提交优惠'}}
+  </button>
+</view>
