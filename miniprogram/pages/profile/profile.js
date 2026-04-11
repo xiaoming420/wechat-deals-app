@@ -23,6 +23,13 @@ Page({
     }
   },
 
+  onShow() {
+    const app = getApp()
+    if (app.globalData.userInfo) {
+      this.setData({ userInfo: app.globalData.userInfo })
+    }
+  },
+
   async onLogin() {
     try {
       await ensureLogin()
