@@ -10,11 +10,11 @@ exports.main = async (event, context) => {
     if (!OPENID) throw new Error('Invalid WX context: OPENID is empty')
 
     // 输入校验
-    if (event.nickname && event.nickname.length > 20) {
-      throw new Error('nickname too long')
+    if (event.nickname !== undefined && (typeof event.nickname !== 'string' || event.nickname.length > 20)) {
+      throw new Error('invalid nickname')
     }
-    if (event.avatar && event.avatar.length > 500) {
-      throw new Error('avatar url too long')
+    if (event.avatar !== undefined && (typeof event.avatar !== 'string' || event.avatar.length > 500)) {
+      throw new Error('invalid avatar url')
     }
 
     // 用 doc 直查，捕获 not found (-501003) 判断新用户
@@ -29,6 +29,8 @@ exports.main = async (event, context) => {
     const isNewUser = !existingUser
     let userRecord
 
+    // 首次登录：创建用户记录（使用默认值）。
+    // 昵称/头像在 setup-profile 页面通过单独的调用更新（两步注册流程）。
     if (isNewUser) {
       const now = new Date().toISOString()
       userRecord = {
@@ -50,7 +52,7 @@ exports.main = async (event, context) => {
         data: {
           nickname: event.nickname,
           avatar: event.avatar || '',
-          last_login_at: db.serverDate(),
+          last_login_at: new Date().toISOString(),
         }
       })
       // 读取最新数据
@@ -58,7 +60,7 @@ exports.main = async (event, context) => {
       userRecord = updated
     } else {
       await db.collection('users').doc(OPENID).update({
-        data: { last_login_at: db.serverDate() }
+        data: { last_login_at: new Date().toISOString() }
       })
       // 读取最新数据（保持一致性）
       const { data: refreshed } = await db.collection('users').doc(OPENID).get()
