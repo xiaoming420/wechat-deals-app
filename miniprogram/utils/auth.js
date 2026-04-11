@@ -1,6 +1,6 @@
 /**
  * 检查是否已登录，未登录则引导授权
- * 注：当需要用户交互时，必须从用户点击手势上下文中调用此函数
+ * 首次登录后若 isNewUser 为 true，自动跳转 setup-profile 页面
  * @returns {Promise<string>} openid
  */
 const ensureLogin = () => {
@@ -10,28 +10,39 @@ const ensureLogin = () => {
       resolve(app.globalData.userInfo.openid)
       return
     }
-    // 使用 wx.login 获取授权码，然后调用登录云函数
     wx.login({
       success: () => {
         wx.cloud.callFunction({
           name: 'login',
           data: {},
-          success: (result) => {
-            if (!result.result || !result.result.openid) {
+          success: (res) => {
+            const result = res.result
+            if (!result || !result.openid) {
               reject(new Error('登录失败，请重试'))
               return
             }
-            app.globalData.userInfo = { openid: result.result.openid }
+            app.globalData.userInfo = {
+              openid: result.openid,
+              nickname: result.nickname || '微信用户',
+              avatar: result.avatar || '',
+              subscribed_categories: result.subscribed_categories || [],
+            }
             app.globalData.isLoggedIn = true
-            resolve(result.result.openid)
+
+            // 首次登录，跳转设置页
+            if (result.isNewUser) {
+              wx.navigateTo({ url: '/pages/setup-profile/setup-profile' })
+            }
+
+            resolve(result.openid)
           },
           fail: (err) => {
             console.error('login cloud function failed', err)
             reject(err)
-          }
+          },
         })
       },
-      fail: reject
+      fail: reject,
     })
   })
 }
