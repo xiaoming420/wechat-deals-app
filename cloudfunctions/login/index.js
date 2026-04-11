@@ -17,14 +17,9 @@ exports.main = async (event, context) => {
       throw new Error('invalid avatar url')
     }
 
-    // 用 doc 直查，捕获 not found (-501003) 判断新用户
-    let existingUser = null
-    try {
-      const { data } = await db.collection('users').doc(OPENID).get()
-      existingUser = data
-    } catch (e) {
-      if (e.errCode !== -501003) throw e
-    }
+    // where 查询：找不到时返回空数组，不抛异常，避免依赖错误码
+    const { data: existing } = await db.collection('users').where({ _id: OPENID }).get()
+    const existingUser = existing[0] || null
 
     const isNewUser = !existingUser
     let userRecord
