@@ -28,12 +28,6 @@ const ensureLogin = () => {
               subscribed_categories: result.subscribed_categories || [],
             }
             app.globalData.isLoggedIn = true
-
-            // 首次登录，跳转设置页
-            if (result.isNewUser) {
-              wx.navigateTo({ url: '/pages/setup-profile/setup-profile' })
-            }
-
             resolve(result.openid)
           },
           fail: (err) => {
