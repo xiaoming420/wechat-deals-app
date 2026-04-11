@@ -123,6 +123,10 @@ Page({
     wx.navigateTo({ url: `/pages/detail/detail?id=${e.currentTarget.dataset.id}` })
   },
 
+  onEditProfile() {
+    wx.navigateTo({ url: '/pages/setup-profile/setup-profile' })
+  },
+
   onLogout() {
     logout()
     this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {} })

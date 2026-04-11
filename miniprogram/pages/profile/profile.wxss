@@ -20,8 +20,10 @@
 .status-rejected { color: var(--danger); }
 .empty { text-align: center; color: var(--text-sub); padding: 80rpx; }
 
-/* 退出按钮 */
-.logout-btn { margin-left: auto; color: rgba(255,255,255,0.8); font-size: 24rpx; padding: 8rpx 20rpx; border: 1rpx solid rgba(255,255,255,0.4); border-radius: 24rpx; }
+/* 用户操作按钮区 */
+.user-actions { margin-left: auto; display: flex; flex-direction: column; gap: 12rpx; align-items: flex-end; }
+.edit-profile-btn { color: rgba(255,255,255,0.9); font-size: 24rpx; padding: 8rpx 20rpx; border: 1rpx solid rgba(255,255,255,0.6); border-radius: 24rpx; }
+.logout-btn { color: rgba(255,255,255,0.6); font-size: 22rpx; padding: 6rpx 16rpx; border: 1rpx solid rgba(255,255,255,0.3); border-radius: 24rpx; }
 
 /* 订阅面板 */
 .subscription-panel { padding: 24rpx; position: relative; }

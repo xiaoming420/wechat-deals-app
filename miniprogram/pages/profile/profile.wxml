@@ -7,12 +7,15 @@
 
   <view wx:else>
     <view class="user-info-card">
-      <image class="avatar" src="{{userInfo.avatarUrl || ''}}" mode="aspectFill"/>
+      <image class="avatar" src="{{userInfo.avatar || ''}}" mode="aspectFill"/>
       <view class="user-text">
-        <view class="nickname">{{userInfo.nickName || '微信用户'}}</view>
+        <view class="nickname">{{userInfo.nickname || '微信用户'}}</view>
         <view class="deal-count">已发布 {{myDeals.length}} 条优惠</view>
       </view>
-      <view class="logout-btn" bindtap="onLogout">退出</view>
+      <view class="user-actions">
+        <view class="edit-profile-btn" bindtap="onEditProfile">编辑</view>
+        <view class="logout-btn" bindtap="onLogout">退出</view>
+      </view>
     </view>
 
     <view class="tab-bar">
