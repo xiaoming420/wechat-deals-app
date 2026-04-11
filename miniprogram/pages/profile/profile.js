@@ -7,6 +7,12 @@ Page({
     myDeals: [],
     savedDeals: [],
     activeTab: 'saved',
+    // 内联编辑
+    editNickname: null,      // null = 未修改
+    editAvatar: '',          // 新选头像临时路径
+    editAvatarPath: '',      // 上传用
+    hasProfileChange: false,
+    savingProfile: false,
     // 订阅相关
     allCategories: [],           // 所有一级分类
     subscribedIds: [],           // 用户已订阅的分类 ID 数组（原始数组，供云函数调用）
@@ -26,7 +32,57 @@ Page({
   onShow() {
     const app = getApp()
     if (app.globalData.userInfo) {
-      this.setData({ userInfo: app.globalData.userInfo })
+      this.setData({ userInfo: app.globalData.userInfo, editNickname: null, editAvatar: '', hasProfileChange: false })
+    }
+  },
+
+  onChooseAvatar(e) {
+    this.setData({
+      editAvatar: e.detail.avatarUrl,
+      editAvatarPath: e.detail.avatarUrl,
+      hasProfileChange: true,
+    })
+  },
+
+  onNicknameInput(e) {
+    const val = e.detail.value
+    const current = (this.data.userInfo && this.data.userInfo.nickname) || ''
+    this.setData({ editNickname: val, hasProfileChange: val !== current || !!this.data.editAvatar })
+  },
+
+  async onSaveProfile() {
+    const { editNickname, editAvatarPath, savingProfile, userInfo } = this.data
+    if (savingProfile) return
+    const nickname = editNickname !== null ? editNickname.trim() : (userInfo.nickname || '')
+    if (!nickname) { wx.showToast({ title: '昵称不能为空', icon: 'none' }); return }
+
+    this.setData({ savingProfile: true })
+    try {
+      let avatarFileID = userInfo.avatar || ''
+      if (editAvatarPath) {
+        const app = getApp()
+        const openid = app.globalData.userInfo.openid
+        const ext = editAvatarPath.includes('.') ? editAvatarPath.split('.').pop().split('?')[0] : 'jpg'
+        const res = await wx.cloud.uploadFile({ cloudPath: `avatars/${openid}.${ext}`, filePath: editAvatarPath })
+        avatarFileID = res.fileID
+      }
+      const result = await new Promise((resolve, reject) => {
+        wx.cloud.callFunction({
+          name: 'login',
+          data: { nickname, avatar: avatarFileID },
+          success: r => resolve(r.result),
+          fail: reject,
+        })
+      })
+      const app = getApp()
+      app.globalData.userInfo = { ...app.globalData.userInfo, nickname: result.nickname, avatar: result.avatar }
+      this.setData({ userInfo: app.globalData.userInfo, editNickname: null, editAvatar: '', editAvatarPath: '', hasProfileChange: false })
+      wx.showToast({ title: '保存成功', icon: 'success' })
+    } catch (err) {
+      console.error('save profile error:', err)
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ savingProfile: false })
     }
   },
 
@@ -129,7 +185,7 @@ Page({
 
   onLogout() {
     logout()
-    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {} })
+    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false })
   },
 })
 

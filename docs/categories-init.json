@@ -1,0 +1,6 @@
+{"name":"银行卡","level":1,"parent_id":null,"icon":"🏦","sort_order":1}
+{"name":"加油","level":1,"parent_id":null,"icon":"⛽","sort_order":2}
+{"name":"优惠商品","level":1,"parent_id":null,"icon":"🛒","sort_order":3}
+{"name":"餐饮","level":1,"parent_id":null,"icon":"🍔","sort_order":4}
+{"name":"出行","level":1,"parent_id":null,"icon":"🚗","sort_order":5}
+{"name":"其他","level":1,"parent_id":null,"icon":"🎁","sort_order":6}

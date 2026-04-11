@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "expireDealsDaily",
+      "type": "timer",
+      "config": "0 2 * * *"
+    }
+  ]
+}

@@ -22,8 +22,19 @@
 
 /* 用户操作按钮区 */
 .user-actions { margin-left: auto; display: flex; flex-direction: column; gap: 12rpx; align-items: flex-end; }
-.edit-profile-btn { color: rgba(255,255,255,0.9); font-size: 24rpx; padding: 8rpx 20rpx; border: 1rpx solid rgba(255,255,255,0.6); border-radius: 24rpx; }
+.btn-save-profile { background: var(--white); color: var(--primary); font-size: 26rpx; font-weight: bold; padding: 10rpx 24rpx; border-radius: 32rpx; border: none; line-height: 1.4; }
+.btn-save-profile::after { border: none; }
 .logout-btn { color: rgba(255,255,255,0.6); font-size: 22rpx; padding: 6rpx 16rpx; border: 1rpx solid rgba(255,255,255,0.3); border-radius: 24rpx; }
+
+/* 头像按钮 */
+.avatar-btn { width: 100rpx; height: 100rpx; border-radius: 50%; padding: 0; background: rgba(255,255,255,0.2); border: none; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar-btn::after { border: none; }
+.avatar { width: 100rpx; height: 100rpx; border-radius: 50%; display: block; }
+.avatar-empty { font-size: 60rpx; line-height: 1; }
+
+/* 昵称输入框（inline） */
+.nickname-input { font-size: 32rpx; font-weight: bold; color: var(--white); background: transparent; border: none; padding: 0; width: 280rpx; }
+.nickname-placeholder { color: rgba(255,255,255,0.6); font-weight: normal; font-size: 28rpx; }
 
 /* 订阅面板 */
 .subscription-panel { padding: 24rpx; position: relative; }

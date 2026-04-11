@@ -7,13 +7,23 @@
 
   <view wx:else>
     <view class="user-info-card">
-      <image class="avatar" src="{{userInfo.avatar || ''}}" mode="aspectFill"/>
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image wx:if="{{editAvatar || userInfo.avatar}}" class="avatar" src="{{editAvatar || userInfo.avatar}}" mode="aspectFill"/>
+        <view wx:else class="avatar-empty">👤</view>
+      </button>
       <view class="user-text">
-        <view class="nickname">{{userInfo.nickname || '微信用户'}}</view>
+        <input
+          class="nickname-input"
+          type="nickname"
+          value="{{editNickname !== null ? editNickname : (userInfo.nickname || '')}}"
+          placeholder="点击设置昵称"
+          placeholder-class="nickname-placeholder"
+          bindinput="onNicknameInput"
+        />
         <view class="deal-count">已发布 {{myDeals.length}} 条优惠</view>
       </view>
       <view class="user-actions">
-        <view class="edit-profile-btn" bindtap="onEditProfile">编辑</view>
+        <button wx:if="{{hasProfileChange}}" class="btn-save-profile" bindtap="onSaveProfile" loading="{{savingProfile}}">保存</button>
         <view class="logout-btn" bindtap="onLogout">退出</view>
       </view>
     </view>
