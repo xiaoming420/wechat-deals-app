@@ -4,7 +4,8 @@
     "pages/category/category",
     "pages/publish/publish",
     "pages/profile/profile",
-    "pages/detail/detail"
+    "pages/detail/detail",
+    "pages/setup-profile/setup-profile"
   ],
   "tabBar": {
     "color": "#999999",
