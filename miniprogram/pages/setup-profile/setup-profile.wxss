@@ -1,0 +1,99 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 48rpx;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: var(--text-sub);
+  margin-bottom: 60rpx;
+}
+
+.avatar-section {
+  margin-bottom: 60rpx;
+}
+
+.avatar-btn {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--white);
+  border: none;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.avatar-btn::after {
+  border: none;
+}
+
+.avatar-preview {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+}
+
+.avatar-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.avatar-icon {
+  font-size: 72rpx;
+}
+
+.avatar-hint {
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+
+.nickname-section {
+  width: 100%;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24rpx 32rpx;
+  margin-bottom: 48rpx;
+  box-shadow: var(--shadow);
+}
+
+.label {
+  font-size: 24rpx;
+  color: var(--text-sub);
+  margin-bottom: 12rpx;
+}
+
+.nickname-input {
+  font-size: 32rpx;
+  color: var(--text-main);
+  width: 100%;
+}
+
+.btn-done {
+  width: 100%;
+  background: var(--primary);
+  color: var(--white);
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  padding: 24rpx 0;
+  margin-bottom: 32rpx;
+}
+
+.btn-done.disabled {
+  background: #cccccc;
+}
+
+.btn-skip {
+  font-size: 26rpx;
+  color: var(--text-sub);
+  padding: 16rpx;
+}
