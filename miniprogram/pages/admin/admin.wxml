@@ -1,0 +1,45 @@
+<view class="container">
+  <!-- 无权限提示 -->
+  <view class="no-permission" wx:if="{{!isAdmin}}">
+    <view class="no-permission-text">无权限访问</view>
+  </view>
+
+  <!-- 管理员内容 -->
+  <view wx:else>
+    <view class="empty" wx:if="{{pendingDeals.length === 0 && !loading}}">暂无待审核优惠</view>
+    <view class="deal-list" wx:else>
+      <view
+        wx:for="{{pendingDeals}}"
+        wx:key="_id"
+        class="deal-card"
+        data-id="{{item._id}}"
+        bindtap="onToggleDetail"
+      >
+        <view class="deal-header">
+          <view class="deal-title">{{item.title}}</view>
+          <view class="deal-meta">{{item.category1}} · {{item.created_at}}</view>
+        </view>
+        <!-- 展开详情 -->
+        <view class="deal-detail" wx:if="{{expandedId === item._id}}">
+          <view class="detail-row" wx:if="{{item.discount_label}}">优惠标签：{{item.discount_label}}</view>
+          <view class="detail-row" wx:if="{{item.description}}">描述：{{item.description}}</view>
+          <view class="detail-images" wx:if="{{item.images.length > 0}}">
+            <image
+              wx:for="{{item.images}}"
+              wx:for-item="img"
+              wx:key="*this"
+              src="{{img}}"
+              mode="aspectFill"
+              class="detail-image"
+            />
+          </view>
+        </view>
+        <!-- 操作按钮 -->
+        <view class="deal-actions">
+          <button class="btn-approve" data-id="{{item._id}}" bindtap="onApprove" loading="{{processingId === item._id}}">✅ 通过</button>
+          <button class="btn-reject" data-id="{{item._id}}" bindtap="onReject" loading="{{processingId === item._id}}">❌ 拒绝</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
