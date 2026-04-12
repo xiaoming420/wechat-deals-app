@@ -21,7 +21,7 @@ exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext()
   const { dealId, action } = event
 
-  // Issue #5: guard against empty OPENID (e.g. called outside WX context)
+  // Guard against empty OPENID (matches login/index.js convention)
   if (!OPENID) throw new Error('Invalid WX context: OPENID is empty')
 
   if (!ADMIN_OPENIDS.includes(OPENID)) {
@@ -32,40 +32,53 @@ exports.main = async (event, context) => {
   }
 
   try {
-    const { data: deal } = await db.collection('deals').doc(dealId).get()
-    if (!deal) throw new Error('优惠不存在')
+    // wx-server-sdk throws -502005 when doc doesn't exist; catch and surface a
+    // meaningful message instead of letting the raw SDK error propagate.
+    let deal
+    try {
+      const res = await db.collection('deals').doc(dealId).get()
+      deal = res.data
+    } catch (e) {
+      throw new Error('优惠不存在')
+    }
     if (deal.status !== 'pending') throw new Error('该优惠已处理')
 
     if (action === 'approve') {
-      // Issue #2 fix: grant points BEFORE updating deal status so that if
-      // user update fails, deal remains 'pending' and can be safely retried.
       if (!deal.points_granted) {
-        // Issue #3: guard against missing user document
-        const { data: user } = await db.collection('users').doc(deal.created_by).get()
-        if (!user) throw new Error('用户不存在')
+        let user
+        try {
+          const res = await db.collection('users').doc(deal.created_by).get()
+          user = res.data
+        } catch (e) {
+          throw new Error('用户不存在')
+        }
 
-        // Issue #4: local read + APPROVAL_POINTS is a known limitation —
-        // concurrent approvals could cause badge divergence, but this app
-        // uses single-admin sequential approvals so it is acceptable.
+        // Use a transaction so user-points update and deal status+points_granted
+        // flag are committed atomically — prevents double-grant on retry.
         const newPoints = (user.points || 0) + APPROVAL_POINTS
         const newBadge = calcBadge(newPoints)
-        await db.collection('users').doc(deal.created_by).update({
-          data: { points: _.inc(APPROVAL_POINTS), badge: newBadge }
+
+        await db.runTransaction(async transaction => {
+          await transaction.collection('users').doc(deal.created_by).update({
+            data: { points: _.inc(APPROVAL_POINTS), badge: newBadge }
+          })
+          await transaction.collection('deals').doc(dealId).update({
+            data: { status: 'approved', points_granted: true }
+          })
+        })
+      } else {
+        // Points already granted (e.g. retrying after previous partial success)
+        await db.collection('deals').doc(dealId).update({
+          data: { status: 'approved' }
         })
       }
-
-      // Issue #2 fix: update status AND points_granted in ONE write so there
-      // is no window where status='approved' but points_granted=false.
-      await db.collection('deals').doc(dealId).update({
-        data: { status: 'approved', points_granted: true }
-      })
     } else {
       await db.collection('deals').doc(dealId).update({
         data: { status: 'rejected' }
       })
     }
 
-    // Issue #7: audit log for admin actions
+    // Audit log for admin actions
     console.log(`[reviewDeal] admin=${OPENID} action=${action} dealId=${dealId}`)
     return { success: true, action }
   } catch (err) {
