@@ -70,7 +70,7 @@ exports.main = async (event, context) => {
             target,
             points_cost: cost,
             status: 'pending',
-            created_at: db.serverDate(),
+            created_at: new Date(),
           }
         })
       })
