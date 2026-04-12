@@ -35,10 +35,10 @@ exports.main = async (event, context) => {
     if (currentPoints < cost) throw new Error(`积分不足，需要 ${cost} 分`)
 
     // Issue 3: guard against duplicate pending badge requests
-    const { data: existing } = await db.collection('redemption_requests')
+    const { total } = await db.collection('redemption_requests')
       .where({ user_id: OPENID, type: 'badge', target, status: 'pending' })
       .count()
-    if (existing.total > 0) throw new Error('已有待处理的徽章兑换申请')
+    if (total > 0) throw new Error('已有待处理的徽章兑换申请')
 
     try {
       await db.collection('redemption_requests').add({
