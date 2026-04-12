@@ -5,12 +5,22 @@ const _ = db.command
 
 exports.main = async (event) => {
   try {
-    // event: { category1, category2, keyword, page, pageSize, savedByMe, publishedByMe }
+    // event: { category1, category2, keyword, page, pageSize, savedByMe, publishedByMe, status }
     const { category1, category2, keyword, page = 1, pageSize = 20 } = event
     const skip = (page - 1) * pageSize
 
+    // 获取当前用户 OPENID
+    const { OPENID } = cloud.getWXContext()
+    const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+
+    // 非管理员只能查 approved，管理员可以查 pending
+    const requestedStatus = event.status || 'approved'
+    const status = (requestedStatus === 'pending' && ADMIN_OPENIDS.includes(OPENID))
+      ? 'pending'
+      : 'approved'
+
     // 构建查询条件
-    const query = { status: 'approved' }
+    const query = { status }
     if (category1 && category1 !== '全部') query.category1 = category1
     if (category2) query.category2 = category2
     if (keyword) {
@@ -19,12 +29,10 @@ exports.main = async (event) => {
     }
 
     if (event.savedByMe) {
-      const { OPENID } = cloud.getWXContext()
       const { data: user } = await db.collection('users').doc(OPENID).get()
       query._id = _.in((user && user.saved_deals) || [])
       delete query.status
     } else if (event.publishedByMe) {
-      const { OPENID } = cloud.getWXContext()
       query.created_by = OPENID
       delete query.status
     }
