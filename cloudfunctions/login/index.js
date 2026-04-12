@@ -39,6 +39,8 @@ exports.main = async (event, context) => {
         created_at: now,
         last_login_at: now,
         deal_count: 0,
+        points: 0,
+        badge: '',
       }
       await db.collection('users').add({ data: userRecord })
     } else if (event.nickname) {
@@ -68,6 +70,8 @@ exports.main = async (event, context) => {
       nickname: userRecord.nickname || '微信用户',
       avatar: userRecord.avatar || '',
       subscribed_categories: userRecord.subscribed_categories || [],
+      points: userRecord.points || 0,
+      badge: userRecord.badge || '',
     }
   } catch (error) {
     console.error('Login error:', error)
