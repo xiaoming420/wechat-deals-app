@@ -1,4 +1,28 @@
 <view class="container">
+  <!-- 设置资料弹窗（半屏底部抽屉） -->
+  <view class="setup-modal-mask" wx:if="{{showSetupModal}}">
+    <view class="setup-modal">
+      <view class="setup-modal-title">完善你的资料</view>
+      <view class="setup-modal-sub">选个头像，填上昵称，让大家认识你</view>
+      <view class="setup-avatar-wrap">
+        <button class="setup-avatar-btn" open-type="chooseAvatar" bindchooseavatar="onSetupChooseAvatar">
+          <image wx:if="{{setupAvatar}}" class="setup-avatar-img" src="{{setupAvatar}}" mode="aspectFill"/>
+          <view wx:else class="setup-avatar-empty">👤<view class="setup-avatar-tip">点击选择</view></view>
+        </button>
+      </view>
+      <input
+        class="setup-nickname-input"
+        type="nickname"
+        value="{{setupNickname}}"
+        placeholder="点击填写昵称"
+        placeholder-class="setup-nickname-placeholder"
+        bindinput="onSetupNicknameInput"
+      />
+      <button class="btn-setup-save" bindtap="onSetupSave" loading="{{savingSetup}}">完成</button>
+      <view class="btn-setup-skip" bindtap="onSetupSkip">跳过，稍后再设置</view>
+    </view>
+  </view>
+
   <view class="login-section" wx:if="{{!userInfo}}">
     <view class="avatar-placeholder">👤</view>
     <view class="login-tip">登录后查看收藏和发布记录</view>

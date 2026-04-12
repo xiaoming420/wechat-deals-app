@@ -13,6 +13,12 @@ Page({
     editAvatarPath: '',      // 上传用
     hasProfileChange: false,
     savingProfile: false,
+    // 首次登录设置资料弹窗
+    showSetupModal: false,
+    setupAvatar: '',
+    setupAvatarPath: '',
+    setupNickname: '',
+    savingSetup: false,
     // 订阅相关
     allCategories: [],           // 所有一级分类
     subscribedIds: [],           // 用户已订阅的分类 ID 数组（原始数组，供云函数调用）
@@ -90,11 +96,67 @@ Page({
     try {
       await ensureLogin()
       const app = getApp()
-      this.setData({ userInfo: app.globalData.userInfo })
+      const u = app.globalData.userInfo
+      this.setData({ userInfo: u })
       await this.loadMyData()
+      // 新用户或还没设置过资料，弹出设置面板
+      if (!u.avatar || u.nickname === '微信用户') {
+        this.setData({ showSetupModal: true, setupAvatar: '', setupAvatarPath: '', setupNickname: '' })
+      }
     } catch {
       wx.showToast({ title: '登录失败，请重试', icon: 'none' })
     }
+  },
+
+  onSetupChooseAvatar(e) {
+    this.setData({ setupAvatar: e.detail.avatarUrl, setupAvatarPath: e.detail.avatarUrl })
+  },
+
+  onSetupNicknameInput(e) {
+    this.setData({ setupNickname: e.detail.value })
+  },
+
+  async onSetupSave() {
+    const { setupNickname, setupAvatarPath, savingSetup } = this.data
+    if (savingSetup) return
+    const nickname = setupNickname.trim()
+    if (!nickname) { wx.showToast({ title: '请输入昵称', icon: 'none' }); return }
+
+    this.setData({ savingSetup: true })
+    try {
+      const app = getApp()
+      const openid = app.globalData.userInfo.openid
+      let avatarFileID = ''
+      if (setupAvatarPath) {
+        const ext = setupAvatarPath.includes('.') ? setupAvatarPath.split('.').pop().split('?')[0] : 'jpg'
+        const res = await wx.cloud.uploadFile({ cloudPath: `avatars/${openid}.${ext}`, filePath: setupAvatarPath })
+        avatarFileID = res.fileID
+      }
+      const result = await new Promise((resolve, reject) => {
+        wx.cloud.callFunction({
+          name: 'login',
+          data: { nickname, avatar: avatarFileID },
+          success: r => resolve(r.result),
+          fail: reject,
+        })
+      })
+      app.globalData.userInfo = { ...app.globalData.userInfo, nickname: result.nickname, avatar: result.avatar }
+      this.setData({
+        userInfo: app.globalData.userInfo,
+        showSetupModal: false,
+        setupAvatar: '', setupAvatarPath: '', setupNickname: '',
+      })
+      wx.showToast({ title: '设置成功', icon: 'success' })
+    } catch (err) {
+      console.error('setup save error:', err)
+      wx.showToast({ title: '保存失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ savingSetup: false })
+    }
+  },
+
+  onSetupSkip() {
+    this.setData({ showSetupModal: false })
   },
 
   async loadMyData() {
@@ -185,7 +247,7 @@ Page({
 
   onLogout() {
     logout()
-    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false })
+    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false })
   },
 })
 

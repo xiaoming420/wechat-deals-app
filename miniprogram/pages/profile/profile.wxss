@@ -39,7 +39,75 @@
 /* 订阅面板 */
 .subscription-panel { padding: 24rpx; position: relative; }
 
-/* 功能提示气泡 */
+/* 登录后设置资料弹窗 */
+.setup-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+.setup-modal {
+  width: 100%;
+  background: var(--white);
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 48rpx 40rpx 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.setup-modal-title { font-size: 36rpx; font-weight: bold; color: var(--text-main); margin-bottom: 12rpx; }
+.setup-modal-sub { font-size: 26rpx; color: var(--text-sub); margin-bottom: 40rpx; }
+.setup-avatar-wrap { margin-bottom: 32rpx; }
+.setup-avatar-btn {
+  width: 160rpx; height: 160rpx; border-radius: 50%;
+  padding: 0; background: #f5f5f5; border: none;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.setup-avatar-btn::after { border: none; }
+.setup-avatar-img { width: 160rpx; height: 160rpx; border-radius: 50%; display: block; }
+.setup-avatar-empty { display: flex; flex-direction: column; align-items: center; font-size: 72rpx; line-height: 1; }
+.setup-avatar-tip { font-size: 20rpx; color: var(--text-sub); margin-top: 4rpx; }
+.setup-nickname-input {
+  width: 100%; background: #f5f5f5; border-radius: 16rpx;
+  padding: 24rpx 28rpx; font-size: 30rpx; color: var(--text-main);
+  margin-bottom: 32rpx; box-sizing: border-box;
+}
+.setup-nickname-placeholder { color: #bbb; }
+.btn-setup-save {
+  width: 100%; background: var(--primary); color: var(--white);
+  border-radius: 48rpx; font-size: 32rpx; font-weight: bold;
+  padding: 24rpx 0; margin-bottom: 24rpx;
+}
+.btn-setup-save::after { border: none; }
+.btn-setup-skip { font-size: 26rpx; color: var(--text-sub); padding: 8rpx 0; }
+
+/* 登录后引导气泡 */
+.profile-guide-bubble {
+  position: fixed;
+  top: 220rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 26rpx;
+  padding: 20rpx 32rpx;
+  border-radius: 12rpx;
+  width: 500rpx;
+  text-align: center;
+  z-index: 999;
+  line-height: 1.6;
+}
+.profile-guide-bubble::after {
+  content: '';
+  position: absolute;
+  top: -16rpx;
+  left: 80rpx;
+  border: 8rpx solid transparent;
+  border-bottom-color: rgba(0,0,0,0.75);
+}
+
 .subscribe-tip-bubble {
   position: fixed;
   bottom: 180rpx;
