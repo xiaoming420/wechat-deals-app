@@ -1,24 +1,36 @@
 const { call } = require('../../utils/api')
 
+const CARD_TEXT_HEIGHT = 80  // 标题+标签区固定高度（px）
+const GUTTER = 8             // 列间距（px）
+const SIDE_PADDING = 8       // 两侧各 8px
+
 Page({
   data: {
-    categories: [],          // 一级分类列表
-    activeCategory: '全部',  // 当前选中分类
-    deals: [],               // 优惠列表
+    categories: [],
+    activeCategory: '全部',
+    deals: [],               // 保留用于判断 hasMore 提示
+    leftColumn: [],
+    rightColumn: [],
     page: 1,
     hasMore: true,
     loading: false,
   },
 
+  _cardWidth: 0,             // 计算后缓存，非响应式
+
   async onLoad() {
+    const { windowWidth } = wx.getSystemInfoSync()
+    this._cardWidth = (windowWidth - SIDE_PADDING * 2 - GUTTER) / 2
+    this._leftHeight = 0
+    this._rightHeight = 0
     await this.loadCategories()
     await this.loadDeals(true)
   },
 
   async loadCategories() {
-    const categories = await call('getCategories')
-    // 在头部插入"全部"
-    const tabs = [{ name: '全部', icon: '🏷️' }, ...categories]
+    const res = await call('getCategories')
+    const cats = Array.isArray(res) ? res : (res.categories || [])
+    const tabs = [{ name: '全部', icon: '🏷️' }, ...cats]
     this.setData({ categories: tabs })
   },
 
@@ -32,12 +44,50 @@ Page({
       page,
       pageSize: 20,
     })
+    const newDeals = res.deals || []
+    if (reset) {
+      this._leftHeight = 0
+      this._rightHeight = 0
+      this.setData({ leftColumn: [], rightColumn: [], deals: [] })
+    }
+    await this._distributeDeals(newDeals)
     this.setData({
-      deals: reset ? res.deals : [...this.data.deals, ...res.deals],
+      deals: reset ? newDeals : [...this.data.deals, ...newDeals],
       page: page + 1,
       hasMore: res.hasMore,
       loading: false,
     })
+  },
+
+  async _distributeDeals(newDeals) {
+    const cardWidth = this._cardWidth
+    const left = [...this.data.leftColumn]
+    const right = [...this.data.rightColumn]
+
+    for (const deal of newDeals) {
+      let imgHeight = cardWidth  // 默认正方形
+      if (deal.images && deal.images.length > 0) {
+        try {
+          const info = await new Promise((resolve, reject) => {
+            wx.getImageInfo({ src: deal.images[0], success: resolve, fail: reject })
+          })
+          imgHeight = cardWidth * info.height / info.width
+        } catch {
+          imgHeight = cardWidth
+        }
+      }
+      const cardHeight = imgHeight + CARD_TEXT_HEIGHT
+
+      if (this._leftHeight <= this._rightHeight) {
+        left.push({ ...deal, cardHeight })
+        this._leftHeight += cardHeight
+      } else {
+        right.push({ ...deal, cardHeight })
+        this._rightHeight += cardHeight
+      }
+    }
+
+    this.setData({ leftColumn: left, rightColumn: right })
   },
 
   onTabChange(e) {
