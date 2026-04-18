@@ -23,6 +23,28 @@
   font-weight: bold;
 }
 
+/* 排序 Pill */
+.sort-bar {
+  display: flex;
+  gap: 12rpx;
+  padding: 16rpx 24rpx 8rpx;
+  background: var(--bg);
+}
+.sort-pill {
+  font-size: 26rpx;
+  padding: 10rpx 28rpx;
+  border-radius: 32rpx;
+  color: var(--text-sub);
+  background: var(--white);
+  border: 1rpx solid var(--border);
+}
+.sort-pill.active {
+  background: var(--primary);
+  color: var(--white);
+  font-weight: bold;
+  border-color: var(--primary);
+}
+
 /* 瀑布流容器 */
 .waterfall {
   display: flex;
