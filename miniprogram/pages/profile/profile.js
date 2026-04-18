@@ -41,7 +41,7 @@ Page({
     const app = getApp()
     if (app.globalData.userInfo) {
       this.setData({ userInfo: app.globalData.userInfo })
-      const isAdmin = ADMIN_OPENIDS.includes(app.globalData.userInfo && app.globalData.userInfo.openid)
+      const isAdmin = ADMIN_OPENIDS.includes(app.globalData.userInfo.openid)
       this.setData({ isAdmin })
       await this.loadMyData()
     }
@@ -269,7 +269,7 @@ Page({
 
   onLogout() {
     logout()
-    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false })
+    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false, isAdmin: false })
   },
 })
 
