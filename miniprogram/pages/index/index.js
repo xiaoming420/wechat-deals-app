@@ -14,6 +14,7 @@ Page({
     page: 1,
     hasMore: true,
     loading: false,
+    sortBy: 'newest',
   },
 
   _cardWidth: 0,             // 计算后缓存，非响应式
@@ -44,6 +45,7 @@ Page({
         category1: this.data.activeCategory === '全部' ? '' : this.data.activeCategory,
         page,
         pageSize: 20,
+        sort: this.data.sortBy,
       })
       const newDeals = res.deals || []
       if (reset) {
@@ -100,6 +102,17 @@ Page({
       }
     })
     this.setData({ leftColumn: left, rightColumn: right })
+  },
+
+  onSortChange(e) {
+    const sortBy = e.currentTarget.dataset.sort
+    if (sortBy === this.data.sortBy) return
+    this.setData({ sortBy, page: 1 })
+    if (this.data.loading) {
+      this._pendingReset = true
+    } else {
+      this.loadDeals(true)
+    }
   },
 
   onTabChange(e) {
