@@ -30,7 +30,7 @@
     <textarea class="textarea" placeholder="填写使用条件、具体优惠内容等..." placeholder-class="input-placeholder" data-key="description" bindinput="onInput" value="{{form.description}}" maxlength="500"/>
   </view>
   <view class="form-group">
-    <view class="label">上传图片（最多3张）</view>
+    <view class="label">上传图片 <text class="required">*</text>（最多3张）</view>
     <view class="image-list">
       <view wx:for="{{form.images}}" wx:key="*this" class="image-item">
         <image src="{{item}}" mode="aspectFill" class="preview-image"/>

@@ -56,6 +56,7 @@ Page({
   async onSubmit() {
     try { await ensureLogin() } catch { return wx.showToast({ title: '请先登录', icon: 'none' }) }
     if (!this.data.form.title || !this.data.form.category1) return wx.showToast({ title: '请填写标题和分类', icon: 'none' })
+    if (this.data.form.images.length === 0) return wx.showToast({ title: '请至少上传一张图片', icon: 'none' })
     const today = new Date().toISOString().slice(0, 10)
     if (this.data.form.expire_at && this.data.form.expire_at < today) return wx.showToast({ title: '有效期不能早于今天', icon: 'none' })
     this.setData({ submitting: true })
