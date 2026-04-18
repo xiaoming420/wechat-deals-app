@@ -29,7 +29,7 @@
     <view class="section-title">评论 ({{comments.length}})</view>
     <view class="comment-input-row">
       <input class="comment-input" placeholder="写下你的看法..." value="{{commentInput}}" bindinput="onCommentInput" />
-      <button class="btn-comment-submit" bindtap="onSubmitComment">发送</button>
+      <button class="btn-comment-submit" bindtap="onSubmitComment" loading="{{submittingComment}}" disabled="{{submittingComment}}">发送</button>
     </view>
     <view class="comment-list">
       <view wx:for="{{comments}}" wx:key="_id" class="comment-item">
