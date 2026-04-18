@@ -6,7 +6,7 @@ const _ = db.command
 exports.main = async (event) => {
   try {
     // event: { category1, category2, keyword, page, pageSize, savedByMe, publishedByMe, status }
-    const { category1, category2, keyword, page = 1, pageSize = 20 } = event
+    const { category1, category2, keyword, page = 1, pageSize = 20, sort = 'newest' } = event
     const skip = (page - 1) * pageSize
 
     // 获取当前用户 OPENID
@@ -37,10 +37,11 @@ exports.main = async (event) => {
       delete query.status
     }
 
-    // 普通内容（按时间倒序）
+    // 普通内容（按 sort 参数排序）
+    const sortField = sort === 'hottest' ? 'view_count' : 'created_at'
     const { data: normalDeals } = await db.collection('deals')
       .where({ ...query, is_promoted: _.neq(true) })
-      .orderBy('created_at', 'desc')
+      .orderBy(sortField, 'desc')
       .skip(skip)
       .limit(pageSize)
       .get()
