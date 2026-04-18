@@ -32,6 +32,11 @@ Page({
     }
   },
 
+  onPreviewImage(e) {
+    const { src, urls } = e.currentTarget.dataset
+    wx.previewImage({ current: src, urls })
+  },
+
   onToggleDetail(e) {
     const id = e.currentTarget.dataset.id
     this.setData({ expandedId: this.data.expandedId === id ? '' : id })

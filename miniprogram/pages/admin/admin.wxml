@@ -19,20 +19,24 @@
           <view class="deal-title">{{item.title}}</view>
           <view class="deal-meta">{{item.category1}} · {{item.created_at}}</view>
         </view>
+        <!-- 图片缩略图（始终显示） -->
+        <view class="deal-thumbs" wx:if="{{item.images && item.images.length > 0}}">
+          <image
+            wx:for="{{item.images}}"
+            wx:for-item="img"
+            wx:key="*this"
+            src="{{img}}"
+            mode="aspectFill"
+            class="deal-thumb"
+            catchtap="onPreviewImage"
+            data-src="{{img}}"
+            data-urls="{{item.images}}"
+          />
+        </view>
         <!-- 展开详情 -->
         <view class="deal-detail" wx:if="{{expandedId === item._id}}">
           <view class="detail-row" wx:if="{{item.discount_label}}">优惠标签：{{item.discount_label}}</view>
           <view class="detail-row" wx:if="{{item.description}}">描述：{{item.description}}</view>
-          <view class="detail-images" wx:if="{{item.images.length > 0}}">
-            <image
-              wx:for="{{item.images}}"
-              wx:for-item="img"
-              wx:key="*this"
-              src="{{img}}"
-              mode="aspectFill"
-              class="detail-image"
-            />
-          </view>
         </view>
         <!-- 操作按钮 -->
         <view class="deal-actions">

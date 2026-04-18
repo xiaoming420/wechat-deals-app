@@ -8,8 +8,8 @@
 .deal-meta { font-size: 24rpx; color: #999; }
 .deal-detail { padding: 16rpx 0; border-top: 1rpx solid #f0f0f0; margin-bottom: 16rpx; }
 .detail-row { font-size: 26rpx; color: #555; margin-bottom: 8rpx; line-height: 1.5; }
-.detail-images { display: flex; gap: 12rpx; flex-wrap: wrap; margin-top: 12rpx; }
-.detail-image { width: 160rpx; height: 160rpx; border-radius: 8rpx; }
+.deal-thumbs { display: flex; gap: 12rpx; flex-wrap: wrap; margin: 12rpx 0 16rpx; }
+.deal-thumb { width: 160rpx; height: 160rpx; border-radius: 8rpx; flex-shrink: 0; }
 .deal-actions { display: flex; gap: 16rpx; }
 .btn-approve { flex: 1; background: #07c160; color: #fff; border-radius: 40rpx; font-size: 28rpx; padding: 16rpx 0; border: none; }
 .btn-approve::after { border: none; }
