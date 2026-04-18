@@ -38,7 +38,7 @@ exports.main = async (event) => {
     }
 
     // 普通内容（按 sort 参数排序）
-    const sortField = sort === 'hottest' ? 'view_count' : 'created_at'
+    const sortField = sort === 'hottest' ? 'hot_score' : 'created_at'
     const { data: normalDeals } = await db.collection('deals')
       .where({ ...query, is_promoted: _.neq(true) })
       .orderBy(sortField, 'desc')
