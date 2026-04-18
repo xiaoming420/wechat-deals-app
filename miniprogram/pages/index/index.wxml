@@ -12,33 +12,45 @@
     </view>
   </scroll-view>
 
-  <!-- 优惠列表 -->
-  <view class="deal-list">
-    <view
-      wx:for="{{deals}}"
-      wx:key="_id"
-      class="deal-card {{item.is_promoted ? 'promoted' : ''}}"
-      data-id="{{item._id}}"
-      bindtap="onDealTap"
-    >
-      <image
-        wx:if="{{item.images.length > 0}}"
-        class="deal-image"
-        src="{{item.images[0]}}"
-        mode="aspectFill"
-      />
-      <view wx:else class="deal-image-placeholder">
-        <text>{{item.category1 === '银行卡' ? '🏦' : item.category1 === '加油' ? '⛽' : '🛒'}}</text>
-      </view>
-      <view class="deal-info">
-        <view class="deal-title">{{item.title}}</view>
-        <view class="deal-meta">
-          <text class="deal-category">{{item.category1}} · {{item.category2}}</text>
-          <text class="deal-expire" wx:if="{{item.expire_at}}">{{item.expire_at}}截止</text>
+  <!-- 瀑布流双列 -->
+  <view class="waterfall">
+    <!-- 左列 -->
+    <view class="waterfall-col">
+      <view
+        wx:for="{{leftColumn}}"
+        wx:key="_id"
+        class="wf-card"
+        data-id="{{item._id}}"
+        bindtap="onDealTap"
+      >
+        <view class="wf-img-wrap">
+          <image src="{{item.images[0]}}" mode="widthFix" class="wf-img"/>
+          <view class="wf-promoted" wx:if="{{item.is_promoted}}">推广</view>
         </view>
-        <view class="deal-discount-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+        <view class="wf-info">
+          <view class="wf-title">{{item.title}}</view>
+          <view class="wf-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+        </view>
       </view>
-      <view class="promoted-tag" wx:if="{{item.is_promoted}}">推广</view>
+    </view>
+    <!-- 右列 -->
+    <view class="waterfall-col">
+      <view
+        wx:for="{{rightColumn}}"
+        wx:key="_id"
+        class="wf-card"
+        data-id="{{item._id}}"
+        bindtap="onDealTap"
+      >
+        <view class="wf-img-wrap">
+          <image src="{{item.images[0]}}" mode="widthFix" class="wf-img"/>
+          <view class="wf-promoted" wx:if="{{item.is_promoted}}">推广</view>
+        </view>
+        <view class="wf-info">
+          <view class="wf-title">{{item.title}}</view>
+          <view class="wf-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+        </view>
+      </view>
     </view>
   </view>
 
