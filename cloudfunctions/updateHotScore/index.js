@@ -6,9 +6,12 @@ const BATCH_FETCH = 100   // 每次拉取条数
 const BATCH_UPDATE = 20   // 每次写入条数（云数据库上限）
 
 function calcHotScore(viewCount, createdAt) {
+  if (!createdAt) return 0
+  const ts = new Date(createdAt).getTime()
+  if (isNaN(ts)) return 0
   const now = Date.now()
-  const ageHours = (now - new Date(createdAt).getTime()) / 3600000
-  return (viewCount || 0) / Math.pow(ageHours + 2, 1.5)
+  const ageHours = (now - ts) / 3600000
+  return Math.max(0, viewCount ?? 0) / Math.pow(ageHours + 2, 1.5)
 }
 
 exports.main = async () => {

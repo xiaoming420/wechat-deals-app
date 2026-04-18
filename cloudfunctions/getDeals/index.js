@@ -42,6 +42,7 @@ exports.main = async (event) => {
     const { data: normalDeals } = await db.collection('deals')
       .where({ ...query, is_promoted: _.neq(true) })
       .orderBy(sortField, 'desc')
+      .orderBy('created_at', 'desc')
       .skip(skip)
       .limit(pageSize)
       .get()
