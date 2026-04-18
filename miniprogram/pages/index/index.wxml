@@ -12,6 +12,20 @@
     </view>
   </scroll-view>
 
+  <!-- 排序 Pill -->
+  <view class="sort-bar">
+    <view
+      class="sort-pill {{sortBy === 'newest' ? 'active' : ''}}"
+      data-sort="newest"
+      bindtap="onSortChange"
+    >最新</view>
+    <view
+      class="sort-pill {{sortBy === 'hottest' ? 'active' : ''}}"
+      data-sort="hottest"
+      bindtap="onSortChange"
+    >最热</view>
+  </view>
+
   <!-- 瀑布流双列 -->
   <view class="waterfall">
     <!-- 左列 -->
