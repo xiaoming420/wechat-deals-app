@@ -1,7 +1,7 @@
 const { call } = require('../../utils/api')
 
 // 管理员 openid 白名单 — 与 reviewDeal 云函数保持一致
-const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+const ADMIN_OPENIDS = ['ou4JO5a64Fz5EeKnVKjvD12NrqAE']
 
 Page({
   data: {

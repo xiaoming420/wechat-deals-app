@@ -1,7 +1,7 @@
 const { call } = require('../../utils/api')
 const { ensureLogin, logout } = require('../../utils/auth')
 
-const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+const ADMIN_OPENIDS = ['ou4JO5a64Fz5EeKnVKjvD12NrqAE']
 
 Page({
   data: {

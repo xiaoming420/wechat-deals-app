@@ -4,7 +4,7 @@ const db = cloud.database()
 const _ = db.command
 
 // 管理员 openid 白名单 — 替换为真实 openid
-const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+const ADMIN_OPENIDS = ['ou4JO5a64Fz5EeKnVKjvD12NrqAE']
 
 // 每次审批通过奖励积分数
 const APPROVAL_POINTS = 10

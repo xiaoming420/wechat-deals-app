@@ -11,7 +11,7 @@ exports.main = async (event) => {
 
     // 获取当前用户 OPENID
     const { OPENID } = cloud.getWXContext()
-    const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+    const ADMIN_OPENIDS = ['ou4JO5a64Fz5EeKnVKjvD12NrqAE']
 
     // 非管理员只能查 approved，管理员可以查 pending
     const requestedStatus = event.status || 'approved'
