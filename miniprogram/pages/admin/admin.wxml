@@ -36,8 +36,8 @@
         </view>
         <!-- 操作按钮 -->
         <view class="deal-actions">
-          <button class="btn-approve" data-id="{{item._id}}" bindtap="onApprove" loading="{{processingId === item._id}}">✅ 通过</button>
-          <button class="btn-reject" data-id="{{item._id}}" bindtap="onReject" loading="{{processingId === item._id}}">❌ 拒绝</button>
+          <button class="btn-approve" data-id="{{item._id}}" catchtap="onApprove" loading="{{processingId === item._id}}">✅ 通过</button>
+          <button class="btn-reject" data-id="{{item._id}}" catchtap="onReject" loading="{{processingId === item._id}}">❌ 拒绝</button>
         </view>
       </view>
     </view>

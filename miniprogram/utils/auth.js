@@ -26,6 +26,8 @@ const ensureLogin = () => {
               nickname: result.nickname || '微信用户',
               avatar: result.avatar || '',
               subscribed_categories: result.subscribed_categories || [],
+              points: result.points || 0,
+              badge: result.badge || '',
             }
             app.globalData.isLoggedIn = true
             resolve(result.openid)
