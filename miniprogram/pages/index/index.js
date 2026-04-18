@@ -38,46 +38,59 @@ Page({
     if (this.data.loading) return
     if (!reset && !this.data.hasMore) return
     this.setData({ loading: true })
-    const page = reset ? 1 : this.data.page
-    const res = await call('getDeals', {
-      category1: this.data.activeCategory === '全部' ? '' : this.data.activeCategory,
-      page,
-      pageSize: 20,
-    })
-    const newDeals = res.deals || []
-    if (reset) {
-      this._leftHeight = 0
-      this._rightHeight = 0
-      this.setData({ leftColumn: [], rightColumn: [], deals: [] })
+    try {
+      const page = reset ? 1 : this.data.page
+      const res = await call('getDeals', {
+        category1: this.data.activeCategory === '全部' ? '' : this.data.activeCategory,
+        page,
+        pageSize: 20,
+      })
+      const newDeals = res.deals || []
+      if (reset) {
+        this._leftHeight = 0
+        this._rightHeight = 0
+        this.setData({ leftColumn: [], rightColumn: [], deals: [] })
+      }
+      await this._distributeDeals(newDeals)
+      this.setData({
+        deals: reset ? newDeals : [...this.data.deals, ...newDeals],
+        page: page + 1,
+        hasMore: res.hasMore ?? false,
+        loading: false,
+      })
+      if (this._pendingReset) {
+        this._pendingReset = false
+        this.loadDeals(true)
+      }
+    } catch (err) {
+      console.error('loadDeals failed', err)
+      this.setData({ loading: false })
+      if (this._pendingReset) {
+        this._pendingReset = false
+        this.loadDeals(true)
+      }
     }
-    await this._distributeDeals(newDeals)
-    this.setData({
-      deals: reset ? newDeals : [...this.data.deals, ...newDeals],
-      page: page + 1,
-      hasMore: res.hasMore,
-      loading: false,
-    })
   },
 
   async _distributeDeals(newDeals) {
     const cardWidth = this._cardWidth
+
+    const heights = await Promise.all(newDeals.map(async (deal) => {
+      if (!deal.images || !deal.images.length) return cardWidth
+      try {
+        const info = await new Promise((resolve, reject) =>
+          wx.getImageInfo({ src: deal.images[0], success: resolve, fail: reject })
+        )
+        return cardWidth * info.height / info.width
+      } catch {
+        return cardWidth
+      }
+    }))
+
     const left = [...this.data.leftColumn]
     const right = [...this.data.rightColumn]
-
-    for (const deal of newDeals) {
-      let imgHeight = cardWidth  // 默认正方形
-      if (deal.images && deal.images.length > 0) {
-        try {
-          const info = await new Promise((resolve, reject) => {
-            wx.getImageInfo({ src: deal.images[0], success: resolve, fail: reject })
-          })
-          imgHeight = cardWidth * info.height / info.width
-        } catch {
-          imgHeight = cardWidth
-        }
-      }
-      const cardHeight = imgHeight + CARD_TEXT_HEIGHT
-
+    newDeals.forEach((deal, i) => {
+      const cardHeight = heights[i] + CARD_TEXT_HEIGHT
       if (this._leftHeight <= this._rightHeight) {
         left.push({ ...deal, cardHeight })
         this._leftHeight += cardHeight
@@ -85,15 +98,18 @@ Page({
         right.push({ ...deal, cardHeight })
         this._rightHeight += cardHeight
       }
-    }
-
+    })
     this.setData({ leftColumn: left, rightColumn: right })
   },
 
   onTabChange(e) {
     const name = e.currentTarget.dataset.name
     this.setData({ activeCategory: name, page: 1 })
-    this.loadDeals(true)
+    if (this.data.loading) {
+      this._pendingReset = true
+    } else {
+      this.loadDeals(true)
+    }
   },
 
   onDealTap(e) {
@@ -106,6 +122,6 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadDeals(true).then(() => wx.stopPullDownRefresh())
+    this.loadDeals(true).finally(() => wx.stopPullDownRefresh())
   },
 })
