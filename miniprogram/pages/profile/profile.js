@@ -68,6 +68,7 @@ Page({
         hasProfileChange: false,
         isAdmin: ADMIN_OPENIDS.includes(app.globalData.userInfo.openid),
       })
+      this.loadMyData()
     }
   },
 
@@ -189,12 +190,20 @@ Page({
   },
 
   async loadMyData() {
-    const [savedRes, myRes, catRes] = await Promise.all([
+    const [savedRes, myRes, catRes, loginRes] = await Promise.all([
       call('getDeals', { savedByMe: true, page: 1, pageSize: 50 }),
       call('getDeals', { publishedByMe: true, page: 1, pageSize: 50 }),
       call('getCategories'),
+      call('login'),
     ])
     const app = getApp()
+    if (loginRes && loginRes.openid) {
+      app.globalData.userInfo = {
+        ...app.globalData.userInfo,
+        points: loginRes.points || 0,
+        badge: loginRes.badge || '',
+      }
+    }
     const user = app.globalData.userInfo || {}
     this.setData({
       savedDeals: savedRes.deals || [],
@@ -202,6 +211,7 @@ Page({
       allCategories: (catRes.categories || []).filter(c => c.level === 1),
       subscribedIds: user.subscribed_categories || [],
       subscribedMap: _toMap(user.subscribed_categories || []),
+      userInfo: { ...this.data.userInfo, points: user.points || 0, badge: user.badge || '' },
     })
   },
 
