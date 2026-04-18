@@ -1,6 +1,8 @@
 const { call } = require('../../utils/api')
 const { ensureLogin, logout } = require('../../utils/auth')
 
+const ADMIN_OPENIDS = ['YOUR_OPENID_HERE']
+
 Page({
   data: {
     userInfo: null,
@@ -19,6 +21,14 @@ Page({
     setupAvatarPath: '',
     setupNickname: '',
     savingSetup: false,
+    // 积分商城
+    BADGE_MAP: {
+      newcomer: '🌱 新手探店',
+      hunter: '🔍 优惠猎手',
+      expert: '⭐ 资深达人',
+      master: '👑 优惠大师',
+    },
+    isAdmin: false,
     // 订阅相关
     allCategories: [],           // 所有一级分类
     subscribedIds: [],           // 用户已订阅的分类 ID 数组（原始数组，供云函数调用）
@@ -31,6 +41,8 @@ Page({
     const app = getApp()
     if (app.globalData.userInfo) {
       this.setData({ userInfo: app.globalData.userInfo })
+      const isAdmin = ADMIN_OPENIDS.includes(app.globalData.userInfo && app.globalData.userInfo.openid)
+      this.setData({ isAdmin })
       await this.loadMyData()
     }
   },
@@ -38,7 +50,13 @@ Page({
   onShow() {
     const app = getApp()
     if (app.globalData.userInfo) {
-      this.setData({ userInfo: app.globalData.userInfo, editNickname: null, editAvatar: '', hasProfileChange: false })
+      this.setData({
+        userInfo: app.globalData.userInfo,
+        editNickname: null,
+        editAvatar: '',
+        hasProfileChange: false,
+        isAdmin: ADMIN_OPENIDS.includes(app.globalData.userInfo.openid),
+      })
     }
   },
 
@@ -239,6 +257,10 @@ Page({
 
   onDealTap(e) {
     wx.navigateTo({ url: `/pages/detail/detail?id=${e.currentTarget.dataset.id}` })
+  },
+
+  onGoAdmin() {
+    wx.navigateTo({ url: '/pages/admin/admin' })
   },
 
   onEditProfile() {

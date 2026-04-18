@@ -45,6 +45,9 @@
           bindinput="onNicknameInput"
         />
         <view class="deal-count">已发布 {{myDeals.length}} 条优惠</view>
+        <view class="points-row">
+          <text wx:if="{{userInfo.badge}}">{{BADGE_MAP[userInfo.badge]}} · </text>积分 {{userInfo.points || 0}}
+        </view>
       </view>
       <view class="user-actions">
         <button wx:if="{{hasProfileChange}}" class="btn-save-profile" bindtap="onSaveProfile" loading="{{savingProfile}}">保存</button>
@@ -116,6 +119,11 @@
         </view>
       </view>
       <view class="empty" wx:if="{{allCategories.length === 0}}">分类加载中...</view>
+    </view>
+
+    <!-- 管理员入口 -->
+    <view class="admin-entry" wx:if="{{isAdmin}}" bindtap="onGoAdmin">
+      🔧 进入管理后台
     </view>
 
   </view>
