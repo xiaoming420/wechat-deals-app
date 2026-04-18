@@ -126,7 +126,7 @@ Page({
       await ensureLogin()
       const app = getApp()
       const u = app.globalData.userInfo
-      this.setData({ userInfo: u })
+      this.setData({ userInfo: u, isAdmin: ADMIN_OPENIDS.includes(u.openid) })
       await this.loadMyData()
       // 新用户或还没设置过资料，弹出设置面板
       if (!u.avatar || u.nickname === '微信用户') {
