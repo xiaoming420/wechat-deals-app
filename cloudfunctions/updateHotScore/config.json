@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "updateHotScoreEvery6Hours",
+      "type": "timer",
+      "config": "0 */6 * * *"
+    }
+  ]
+}
