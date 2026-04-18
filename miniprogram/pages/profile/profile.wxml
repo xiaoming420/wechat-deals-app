@@ -65,6 +65,9 @@
       <view class="tab {{activeTab === 'subscription' ? 'active' : ''}}" data-tab="subscription" bindtap="onTabSwitch">
         我的订阅
       </view>
+      <view class="tab {{activeTab === 'shop' ? 'active' : ''}}" data-tab="shop" bindtap="onTabSwitch">
+        积分商城
+      </view>
     </view>
 
     <!-- 已收藏 -->
@@ -119,6 +122,54 @@
         </view>
       </view>
       <view class="empty" wx:if="{{allCategories.length === 0}}">分类加载中...</view>
+    </view>
+
+    <!-- 积分商城 -->
+    <view class="shop-panel" wx:if="{{activeTab === 'shop'}}">
+      <!-- 积分余额 -->
+      <view class="points-card">
+        <view class="points-label">我的积分</view>
+        <view class="points-value">{{userInfo.points || 0}}</view>
+      </view>
+
+      <!-- 徽章兑换 -->
+      <view class="shop-section-title">徽章兑换</view>
+      <view class="badge-grid">
+        <view
+          wx:for="{{BADGE_TIERS}}"
+          wx:key="key"
+          class="badge-card {{(userInfo.points || 0) >= item.cost ? 'unlocked' : 'locked'}}"
+        >
+          <view class="badge-label">{{item.label}}</view>
+          <view class="badge-cost">{{item.cost}} 积分</view>
+          <button
+            wx:if="{{(userInfo.points || 0) >= item.cost}}"
+            class="btn-redeem"
+            data-key="{{item.key}}"
+            data-cost="{{item.cost}}"
+            bindtap="onRedeemBadge"
+            loading="{{redeemingKey === item.key}}"
+          >兑换</button>
+          <view wx:else class="badge-locked-tip">还差 {{item.cost - (userInfo.points || 0)}} 分</view>
+        </view>
+      </view>
+
+      <!-- 实物兑换 -->
+      <view class="shop-section-title">实物兑换</view>
+      <view class="gift-list">
+        <view wx:for="{{GIFTS}}" wx:key="name" class="gift-card">
+          <view class="gift-name">{{item.name}}</view>
+          <view class="gift-cost">{{item.cost}} 积分</view>
+          <button
+            class="btn-redeem-gift {{(userInfo.points || 0) < item.cost ? 'disabled' : ''}}"
+            data-name="{{item.name}}"
+            data-cost="{{item.cost}}"
+            bindtap="onRedeemGift"
+            disabled="{{(userInfo.points || 0) < item.cost}}"
+            loading="{{redeemingKey === item.name}}"
+          >{{(userInfo.points || 0) >= item.cost ? '立即兑换' : '积分不足'}}</button>
+        </view>
+      </view>
     </view>
 
     <!-- 管理员入口 -->

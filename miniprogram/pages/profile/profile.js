@@ -28,6 +28,17 @@ Page({
       expert: '⭐ 资深达人',
       master: '👑 优惠大师',
     },
+    BADGE_TIERS: [
+      { key: 'newcomer', label: '🌱 新手探店', cost: 30 },
+      { key: 'hunter',   label: '🔍 优惠猎手', cost: 100 },
+      { key: 'expert',   label: '⭐ 资深达人', cost: 300 },
+      { key: 'master',   label: '👑 优惠大师', cost: 600 },
+    ],
+    GIFTS: [
+      { name: '京东E卡50元',  cost: 200 },
+      { name: '京东E卡100元', cost: 380 },
+    ],
+    redeemingKey: '',   // 防止重复点击
     isAdmin: false,
     // 订阅相关
     allCategories: [],           // 所有一级分类
@@ -252,6 +263,56 @@ Page({
       fail: () => {
         wx.showToast({ title: '开启失败，请重试', icon: 'none' })
       },
+    })
+  },
+
+  async onRedeemBadge(e) {
+    const { key, cost } = e.currentTarget.dataset
+    const points = (this.data.userInfo && this.data.userInfo.points) || 0
+    if (points < cost) {
+      wx.showToast({ title: `积分不足，还差 ${cost - points} 分`, icon: 'none' })
+      return
+    }
+    if (this.data.redeemingKey) return
+    this.setData({ redeemingKey: key })
+    try {
+      await call('redeemPoints', { type: 'badge', target: key })
+      wx.showToast({ title: '申请已提交！', icon: 'success' })
+    } catch {
+      wx.showToast({ title: '兑换失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ redeemingKey: '' })
+    }
+  },
+
+  async onRedeemGift(e) {
+    const { name, cost } = e.currentTarget.dataset
+    const points = (this.data.userInfo && this.data.userInfo.points) || 0
+    if (points < cost) {
+      wx.showToast({ title: `积分不足，还差 ${cost - points} 分`, icon: 'none' })
+      return
+    }
+    wx.showModal({
+      title: '确认兑换',
+      content: `消耗 ${cost} 积分兑换「${name}」，工作人员将在3个工作日内联系你`,
+      success: async (res) => {
+        if (!res.confirm) return
+        if (this.data.redeemingKey) return
+        this.setData({ redeemingKey: name })
+        try {
+          const result = await call('redeemPoints', { type: 'gift', target: name })
+          const app = getApp()
+          if (app.globalData.userInfo) {
+            app.globalData.userInfo.points = result.remaining_points
+            this.setData({ userInfo: { ...this.data.userInfo, points: result.remaining_points } })
+          }
+          wx.showToast({ title: '申请已提交！', icon: 'success' })
+        } catch {
+          wx.showToast({ title: '兑换失败，请重试', icon: 'none' })
+        } finally {
+          this.setData({ redeemingKey: '' })
+        }
+      }
     })
   },
 
