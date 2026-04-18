@@ -2,9 +2,10 @@
 .form-group { background: var(--white); border-radius: var(--radius); padding: 24rpx 28rpx; margin-bottom: 16rpx; }
 .label { font-size: 26rpx; color: var(--text-sub); margin-bottom: 12rpx; }
 .required { color: var(--danger); }
-.input { border: 1rpx solid var(--border); border-radius: 10rpx; padding: 16rpx 20rpx; font-size: 28rpx; width: 100%; box-sizing: border-box; }
+.input { border: 1rpx solid var(--border); border-radius: 10rpx; padding: 16rpx 20rpx; font-size: 28rpx; width: 100%; box-sizing: border-box; line-height: 1.5; height: 80rpx; }
+.input-placeholder { color: #bbb; font-size: 28rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .textarea { border: 1rpx solid var(--border); border-radius: 10rpx; padding: 16rpx 20rpx; font-size: 28rpx; width: 100%; min-height: 160rpx; box-sizing: border-box; }
-.picker { border: 1rpx solid var(--border); border-radius: 10rpx; padding: 16rpx 20rpx; font-size: 28rpx; color: var(--text-main); }
+.picker { border: 1rpx solid var(--border); border-radius: 10rpx; padding: 16rpx 20rpx; font-size: 28rpx; color: var(--text-main); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .image-list { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 12rpx; }
 .image-item { position: relative; width: 180rpx; height: 180rpx; }
 .preview-image { width: 180rpx; height: 180rpx; border-radius: 12rpx; }

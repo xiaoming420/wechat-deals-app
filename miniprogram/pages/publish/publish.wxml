@@ -1,7 +1,7 @@
 <view class="container">
   <view class="form-group">
     <view class="label">优惠标题 <text class="required">*</text></view>
-    <input class="input" placeholder="例：招商银行加油8折优惠" data-key="title" bindinput="onInput" value="{{form.title}}" maxlength="50"/>
+    <input class="input" placeholder="例：招商银行加油8折优惠" placeholder-class="input-placeholder" data-key="title" bindinput="onInput" value="{{form.title}}" maxlength="50"/>
   </view>
   <view class="form-group">
     <view class="label">一级分类 <text class="required">*</text></view>
@@ -17,7 +17,7 @@
   </view>
   <view class="form-group">
     <view class="label">优惠标签</view>
-    <input class="input" placeholder="例：8折 / 满100减30" data-key="discount_label" bindinput="onInput" value="{{form.discount_label}}" maxlength="20"/>
+    <input class="input" placeholder="例：8折 / 满100减30" placeholder-class="input-placeholder" data-key="discount_label" bindinput="onInput" value="{{form.discount_label}}" maxlength="20"/>
   </view>
   <view class="form-group">
     <view class="label">有效期</view>
@@ -27,7 +27,7 @@
   </view>
   <view class="form-group">
     <view class="label">详细描述</view>
-    <textarea class="textarea" placeholder="填写使用条件、具体优惠内容等..." data-key="description" bindinput="onInput" value="{{form.description}}" maxlength="500"/>
+    <textarea class="textarea" placeholder="填写使用条件、具体优惠内容等..." placeholder-class="input-placeholder" data-key="description" bindinput="onInput" value="{{form.description}}" maxlength="500"/>
   </view>
   <view class="form-group">
     <view class="label">上传图片（最多3张）</view>
