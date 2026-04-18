@@ -142,8 +142,9 @@
         >
           <view class="badge-label">{{item.label}}</view>
           <view class="badge-cost">{{item.cost}} 积分</view>
+          <view wx:if="{{userInfo.badge === item.key}}" class="badge-owned-tip">当前徽章 ✓</view>
           <button
-            wx:if="{{(userInfo.points || 0) >= item.cost}}"
+            wx:elif="{{(userInfo.points || 0) >= item.cost}}"
             class="btn-redeem"
             data-key="{{item.key}}"
             data-cost="{{item.cost}}"

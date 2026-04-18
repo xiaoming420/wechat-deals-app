@@ -276,7 +276,12 @@ Page({
     if (this.data.redeemingKey) return
     this.setData({ redeemingKey: key })
     try {
-      await call('redeemPoints', { type: 'badge', target: key })
+      const result = await call('redeemPoints', { type: 'badge', target: key })
+      const app = getApp()
+      if (app.globalData.userInfo) {
+        app.globalData.userInfo.points = result.remaining_points
+        this.setData({ userInfo: { ...this.data.userInfo, points: result.remaining_points } })
+      }
       wx.showToast({ title: '申请已提交！', icon: 'success' })
     } catch {
       wx.showToast({ title: '兑换失败，请重试', icon: 'none' })
@@ -330,7 +335,7 @@ Page({
 
   onLogout() {
     logout()
-    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false, isAdmin: false })
+    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false, isAdmin: false, activeTab: 'saved', redeemingKey: '' })
   },
 })
 
