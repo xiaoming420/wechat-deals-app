@@ -52,7 +52,10 @@
       "Bash(./venv/bin/python -c \"import playwright; print\\(playwright.__version__\\)\")",
       "Bash(sw_vers -productVersion)",
       "Bash(git remote:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git rm:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }
