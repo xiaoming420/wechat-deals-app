@@ -2,14 +2,24 @@ import os
 import yaml
 import logging
 import time
+import random
 import json
 from datetime import datetime
 from playwright.sync_api import sync_playwright
+from playwright_stealth import stealth, Stealth
 
 logger = logging.getLogger(__name__)
 
 TITLE_MAX_LEN = 50
-DESC_MAX_LEN = 100
+DESC_MAX_LEN = 500
+
+# 轮换 User-Agent，避免固定特征
+USER_AGENTS = [
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+]
 
 CATEGORY_MAP = [
     (['银行', '信用卡', '储蓄卡', '招行', '工行', '建行', '农行', '交行', '浦发', '民生', '光大', '中信'], '银行卡'),
@@ -74,16 +84,39 @@ class XiaohongshuCrawler:
         results = []
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                context = browser.new_context(
-                    user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+                browser = p.chromium.launch(
+                    headless=True,
+                    args=[
+                        '--disable-blink-features=AutomationControlled',
+                        '--no-sandbox',
+                        '--disable-dev-shm-usage',
+                        '--disable-extensions',
+                        '--no-first-run',
+                        '--no-default-browser-check',
+                    ],
                 )
+                context = browser.new_context(
+                    user_agent=random.choice(USER_AGENTS),
+                    viewport={'width': random.choice([1440, 1536, 1920]), 'height': random.choice([900, 960, 1080])},
+                    locale='zh-CN',
+                    timezone_id='Asia/Shanghai',
+                    extra_http_headers={
+                        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+                        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                        'sec-ch-ua': '"Chromium";v="124", "Google Chrome";v="124", "Not-A.Brand";v="99"',
+                        'sec-ch-ua-mobile': '?0',
+                        'sec-ch-ua-platform': '"macOS"',
+                    },
+                )
+                # 使用 playwright-stealth 注入所有反检测补丁
+                stealth(context)
                 self._load_cookies(context)
                 for account_url in self.accounts:
                     try:
                         posts = self._fetch_account(context, account_url)
                         results.extend(posts)
-                        time.sleep(3)
+                        # 账号间随机等待 5-10 秒，模拟人工操作间隔
+                        time.sleep(random.uniform(5, 10))
                     except Exception as e:
                         logger.warning(f'账号 {account_url} 抓取失败，跳过: {e}')
                         continue
@@ -110,11 +143,14 @@ class XiaohongshuCrawler:
             if 'login' in page.url or 'signin' in page.url:
                 logger.warning(f'Cookie 失效，访问 {account_url} 跳转到登录页')
                 return []
-            # 滚动加载更多帖子
-            for _ in range(3):
-                page.evaluate('window.scrollTo(0, document.body.scrollHeight)')
-                time.sleep(1.5)
-            # 提取帖子数据
+            # 随机等待页面渲染完成（1-2 秒）
+            time.sleep(random.uniform(1, 2))
+            # 分段滚动，模拟人工阅读节奏
+            for _ in range(4):
+                scroll_distance = random.randint(600, 1000)
+                page.evaluate(f'window.scrollBy(0, {scroll_distance})')
+                time.sleep(random.uniform(0.8, 1.5))
+            # 提取帖子数据，兼容 /explore/ 链接和从图片 CDN 路径提取 noteId
             max_posts = self.max_posts
             posts = page.evaluate(f'''() => {{
                 const items = document.querySelectorAll('section.note-item, [class*="note-item"], [class*="feeds-item"]');
@@ -124,11 +160,19 @@ class XiaohongshuCrawler:
                     const titleEl = item.querySelector('[class*="title"], a span, footer span');
                     const imgEl = item.querySelector('img');
                     const linkEl = item.querySelector('a[href*="/explore/"]');
-                    if (!linkEl) continue;
+                    // 优先用链接，fallback 从图片 CDN 提取 noteId
+                    let postUrl = '';
+                    if (linkEl) {{
+                        postUrl = 'https://www.xiaohongshu.com' + linkEl.getAttribute('href');
+                    }} else if (imgEl && imgEl.src) {{
+                        const m = imgEl.src.match(/\\/(1040[a-z0-9]+)!/);
+                        if (m) postUrl = 'https://www.xiaohongshu.com/explore/' + m[1];
+                    }}
+                    if (!postUrl) continue;
                     results.push({{
                         title: titleEl ? titleEl.innerText.trim() : '',
                         image_url: imgEl ? imgEl.src : '',
-                        post_url: 'https://www.xiaohongshu.com' + linkEl.getAttribute('href'),
+                        post_url: postUrl,
                         body: '',
                     }});
                 }}

@@ -1,4 +1,5 @@
 xiaohongshu:
-  accounts: []          # 在此填写账号主页 URL，例如：
-                        # - https://www.xiaohongshu.com/user/profile/xxxxxxxxxxxxxxxxxxxxxxxx
+  accounts:
+    - https://www.xiaohongshu.com/user/profile/59755e9c50c4b44053bb8d92?xsec_token=ABNJswkIZbV0l3pnXsIo-AmknuQGeobEMlpCj30bEvV7s=&xsec_source=pc_feed
+    - https://www.xiaohongshu.com/user/profile/5c20bf24000000000501ec95?xsec_token=AB_40OiwAJunLZCxIQ5WGexX-NtMgF0u-dP-1Tl6cTkaE%3D&xsec_source=pc_search
   max_posts_per_account: 20

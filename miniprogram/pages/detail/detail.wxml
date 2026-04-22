@@ -1,7 +1,7 @@
 <view class="container" wx:if="{{deal}}">
   <swiper wx:if="{{deal.images.length > 0}}" class="image-swiper" indicator-dots>
     <swiper-item wx:for="{{deal.images}}" wx:key="*this">
-      <image src="{{item}}" mode="aspectFill" class="deal-image" />
+      <image src="{{item}}" mode="aspectFit" class="deal-image" />
     </swiper-item>
   </swiper>
   <view wx:else class="image-placeholder">

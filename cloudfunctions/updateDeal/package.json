@@ -1,0 +1,9 @@
+{
+  "name": "updateDeal",
+  "version": "1.0.0",
+  "description": "更新 deal 字段（如 images）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

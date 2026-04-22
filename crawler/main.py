@@ -63,6 +63,6 @@ if __name__ == '__main__':
     run_xiaohongshu()
     scheduler = BlockingScheduler(timezone='Asia/Shanghai')
     scheduler.add_job(run_smzdm, 'interval', hours=1, id='smzdm')
-    scheduler.add_job(run_xiaohongshu, 'interval', hours=2, id='xiaohongshu')
-    logger.info('调度器启动：什么值得买每小时，小红书每2小时')
+    scheduler.add_job(run_xiaohongshu, 'interval', hours=6, id='xiaohongshu')
+    logger.info('调度器启动：什么值得买每小时，小红书每6小时')
     scheduler.start()
