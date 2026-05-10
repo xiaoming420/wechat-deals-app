@@ -23,6 +23,7 @@
       {{isSaved ? '❤️ 已收藏' : '🤍 收藏'}}
     </button>
     <button class="btn-share" open-type="share">📤 分享</button>
+    <button wx:if="{{isAdmin}}" class="btn-delete" bindtap="onDelete">🗑️ 删除</button>
   </view>
 
   <view class="comments-section">

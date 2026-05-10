@@ -22,6 +22,14 @@
   border: 2rpx solid var(--primary); color: var(--primary); background: var(--white);
 }
 .btn-save.saved { background: var(--primary); color: var(--white); }
+.btn-delete {
+  flex: 1;
+  border-radius: 48rpx;
+  font-size: 28rpx;
+  background: var(--danger);
+  color: var(--white);
+  border: none;
+}
 .comments-section { background: var(--white); padding: 32rpx; }
 .section-title { font-size: 30rpx; font-weight: bold; margin-bottom: 20rpx; }
 .comment-input-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 24rpx; }

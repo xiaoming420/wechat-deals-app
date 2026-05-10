@@ -27,7 +27,7 @@ exports.main = async (event, context) => {
   if (!ADMIN_OPENIDS.includes(OPENID)) {
     throw new Error('无权限')
   }
-  if (!dealId || !['approve', 'reject'].includes(action)) {
+  if (!dealId || !['approve', 'reject', 'delete'].includes(action)) {
     throw new Error('参数错误')
   }
 
@@ -41,9 +41,12 @@ exports.main = async (event, context) => {
     } catch (e) {
       throw new Error('优惠不存在')
     }
-    if (deal.status !== 'pending') throw new Error('该优惠已处理')
-
-    if (action === 'approve') {
+    if (action === 'delete') {
+      await db.collection('deals').doc(dealId).update({
+        data: { status: 'deleted' }
+      })
+    } else if (action === 'approve') {
+      if (deal.status !== 'pending') throw new Error('该优惠已处理')
       if (!deal.points_granted) {
         let user
         try {

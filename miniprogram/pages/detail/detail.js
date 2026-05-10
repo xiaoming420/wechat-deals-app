@@ -1,6 +1,8 @@
 const { call } = require('../../utils/api')
 const { ensureLogin } = require('../../utils/auth')
 
+const ADMIN_OPENIDS = ['ou4JO5a64Fz5EeKnVKjvD12NrqAE']
+
 /** 将 Date 对象 / ISO 字符串格式化为 MM-DD HH:mm */
 function formatTime(raw) {
   if (!raw) return ''
@@ -14,6 +16,7 @@ Page({
   data: {
     deal: null,
     isSaved: false,
+    isAdmin: false,
     comments: [],
     commentInput: '',
     submittingComment: false,
@@ -24,7 +27,8 @@ Page({
     const app = getApp()
     const userInfo = app.globalData.userInfo
     const isSaved = userInfo ? (userInfo.saved_deals || []).includes(options.id) : false
-    this.setData({ deal, isSaved })
+    const isAdmin = userInfo ? ADMIN_OPENIDS.includes(userInfo.openid) : false
+    this.setData({ deal, isSaved, isAdmin })
     const rawComments = await call('getComments', { dealId: options.id })
     const comments = (rawComments || []).map(c => ({ ...c, created_at: formatTime(c.created_at) }))
     this.setData({ comments })
@@ -39,6 +43,26 @@ Page({
 
   onShareAppMessage() {
     return { title: this.data.deal?.title, path: `/pages/detail/detail?id=${this.data.deal?._id}` }
+  },
+
+  async onDelete() {
+    const { deal } = this.data
+    const confirmed = await new Promise(resolve => {
+      wx.showModal({
+        title: '确认删除',
+        content: '确定删除这条优惠？此操作不可撤销',
+        confirmColor: '#e53935',
+        success: res => resolve(res.confirm),
+      })
+    })
+    if (!confirmed) return
+    try {
+      await call('reviewDeal', { dealId: deal._id, action: 'delete' })
+      wx.showToast({ title: '已删除', icon: 'success' })
+      setTimeout(() => wx.navigateBack(), 1500)
+    } catch (err) {
+      wx.showToast({ title: err.message || '删除失败，请重试', icon: 'none' })
+    }
   },
 
   onCommentInput(e) { this.setData({ commentInput: e.detail.value }) },
