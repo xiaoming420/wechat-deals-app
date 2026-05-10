@@ -43,5 +43,6 @@
     "navigationBarBackgroundColor": "#ff6b35",
     "navigationBarTextStyle": "white"
   },
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
 }
