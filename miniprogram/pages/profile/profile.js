@@ -259,7 +259,7 @@ Page({
 
   onEnableNotify() {
     // TMPL_ID 需替换为申请到的真实模板 ID
-    const TMPL_ID = 'YOUR_SUBSCRIBE_TEMPLATE_ID'
+    const TMPL_ID = 'c4TmLnyx1mijGIvaLT3AMjcnt6wemKnexyli4hk5O48'
     wx.requestSubscribeMessage({
       tmplIds: [TMPL_ID],
       success: (res) => {

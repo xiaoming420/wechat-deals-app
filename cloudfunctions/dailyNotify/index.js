@@ -4,7 +4,7 @@ const db = cloud.database()
 const _ = db.command
 
 // 在微信公众平台申请后填入真实模板 ID
-const TMPL_ID = 'YOUR_SUBSCRIBE_TEMPLATE_ID'
+const TMPL_ID = 'c4TmLnyx1mijGIvaLT3AMjcnt6wemKnexyli4hk5O48'
 
 exports.main = async () => {
   // 1. 计算今日 00:00 时间戳
