@@ -40,12 +40,6 @@ Page({
     ],
     redeemingKey: '',   // 防止重复点击
     isAdmin: false,
-    // 订阅相关
-    allCategories: [],           // 所有一级分类
-    subscribedIds: [],           // 用户已订阅的分类 ID 数组（原始数组，供云函数调用）
-    subscribedMap: {},           // { [categoryId]: true } 供 WXML 条件判断（WXML 不支持 Array.includes）
-    showSubscribeTip: false,     // 首次进入订阅 Tab 时显示气泡提示
-    notifyEnabled: false,        // 是否已授权订阅消息
   },
 
   async onLoad() {
@@ -190,10 +184,9 @@ Page({
   },
 
   async loadMyData() {
-    const [savedRes, myRes, catRes, loginRes] = await Promise.all([
+    const [savedRes, myRes, loginRes] = await Promise.all([
       call('getDeals', { savedByMe: true, page: 1, pageSize: 50 }),
       call('getDeals', { publishedByMe: true, page: 1, pageSize: 50 }),
-      call('getCategories'),
       call('login'),
     ])
     const app = getApp()
@@ -208,9 +201,6 @@ Page({
     this.setData({
       savedDeals: savedRes.deals || [],
       myDeals: myRes.deals || [],
-      allCategories: (catRes.categories || []).filter(c => c.level === 1),
-      subscribedIds: user.subscribed_categories || [],
-      subscribedMap: _toMap(user.subscribed_categories || []),
       userInfo: { ...this.data.userInfo, points: user.points || 0, badge: user.badge || '' },
     })
   },
@@ -218,62 +208,6 @@ Page({
   onTabSwitch(e) {
     const tab = e.currentTarget.dataset.tab
     this.setData({ activeTab: tab })
-    if (tab === 'subscription') {
-      this._maybeShowSubscribeTip()
-    }
-  },
-
-  _maybeShowSubscribeTip() {
-    const shown = wx.getStorageSync('subscription_tip_shown')
-    if (!shown) {
-      wx.setStorageSync('subscription_tip_shown', true)
-      this.setData({ showSubscribeTip: true })
-      setTimeout(() => this.setData({ showSubscribeTip: false }), 3000)
-    }
-  },
-
-  async onCategoryToggle(e) {
-    const { id } = e.currentTarget.dataset
-    if (!this.data.userInfo) {
-      await this.onLogin()
-      if (!this.data.userInfo) return
-    }
-    const isSubscribed = this.data.subscribedIds.includes(id)
-    const action = isSubscribed ? 'unsubscribe' : 'subscribe'
-    try {
-      const res = await call('subscribeCategory', { categoryId: id, action })
-      const newIds = res.subscribed_categories || []
-      this.setData({
-        subscribedIds: newIds,
-        subscribedMap: _toMap(newIds),
-      })
-      // 同步更新 globalData
-      const app = getApp()
-      if (app.globalData.userInfo) {
-        app.globalData.userInfo.subscribed_categories = res.subscribed_categories || []
-      }
-    } catch {
-      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
-    }
-  },
-
-  onEnableNotify() {
-    // TMPL_ID 需替换为申请到的真实模板 ID
-    const TMPL_ID = 'c4TmLnyx1mijGIvaLT3AMjcnt6wemKnexyli4hk5O48'
-    wx.requestSubscribeMessage({
-      tmplIds: [TMPL_ID],
-      success: (res) => {
-        if (res[TMPL_ID] === 'accept') {
-          this.setData({ notifyEnabled: true })
-          wx.showToast({ title: '通知已开启', icon: 'success' })
-        } else {
-          wx.showToast({ title: '已取消，可随时重新开启', icon: 'none' })
-        }
-      },
-      fail: () => {
-        wx.showToast({ title: '开启失败，请重试', icon: 'none' })
-      },
-    })
   },
 
   async onRedeemBadge(e) {
@@ -345,13 +279,6 @@ Page({
 
   onLogout() {
     logout()
-    this.setData({ userInfo: null, myDeals: [], savedDeals: [], subscribedIds: [], subscribedMap: {}, editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false, isAdmin: false, activeTab: 'saved', redeemingKey: '' })
+    this.setData({ userInfo: null, myDeals: [], savedDeals: [], editNickname: null, editAvatar: '', hasProfileChange: false, showSetupModal: false, isAdmin: false, activeTab: 'saved', redeemingKey: '' })
   },
 })
-
-// 辅助函数：数组转对象 map，供 WXML 条件判断
-function _toMap(arr) {
-  const map = {}
-  for (const id of arr) map[id] = true
-  return map
-}

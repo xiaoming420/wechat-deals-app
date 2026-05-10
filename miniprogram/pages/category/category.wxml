@@ -3,10 +3,20 @@
     <input class="search-input" placeholder="搜索优惠标题..." value="{{keyword}}" bindinput="onSearchInput" bindconfirm="onSearchConfirm" confirm-type="search"/>
     <button class="search-btn" bindtap="onSearchConfirm">搜索</button>
   </view>
+  <view class="subscribed-bar" wx:if="{{subscribedCategories.length > 0 && !keyword}}">
+    <text class="subscribed-bar-label">已订阅</text>
+    <view wx:for="{{subscribedCategories}}" wx:key="_id" class="subscribed-capsule">
+      <text class="capsule-name">{{item.icon}} {{item.name}}</text>
+      <text class="capsule-remove" data-id="{{item._id}}" catchtap="onCapsuleRemove">×</text>
+    </view>
+  </view>
   <view class="category-grid" wx:if="{{!keyword}}">
-    <view wx:for="{{categories}}" wx:key="_id" class="category-item {{activeLevel1 && activeLevel1._id === item._id ? 'active' : ''}}" data-cat="{{item}}" bindtap="onLevel1Tap">
+    <view wx:for="{{categories}}" wx:key="_id"
+      class="category-item {{activeLevel1 && activeLevel1._id === item._id ? 'active' : ''}} {{subscribedMap[item._id] ? 'subscribed' : ''}}"
+      data-cat="{{item}}" bindtap="onLevel1Tap" bindlongpress="onCategoryLongPress">
       <text class="cat-icon">{{item.icon}}</text>
       <text class="cat-name">{{item.name}}</text>
+      <text wx:if="{{!subscribedMap[item._id]}}" class="cat-subscribe-btn" data-cat="{{item}}" catchtap="onCategorySubscribeTap">+ 订阅</text>
     </view>
   </view>
   <view class="sub-category-list" wx:if="{{activeLevel1 && activeLevel1.children.length > 0}}">

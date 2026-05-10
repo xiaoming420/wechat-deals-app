@@ -62,9 +62,6 @@
       <view class="tab {{activeTab === 'published' ? 'active' : ''}}" data-tab="published" bindtap="onTabSwitch">
         我的发布 ({{myDeals.length}})
       </view>
-      <view class="tab {{activeTab === 'subscription' ? 'active' : ''}}" data-tab="subscription" bindtap="onTabSwitch">
-        我的订阅
-      </view>
       <view class="tab {{activeTab === 'shop' ? 'active' : ''}}" data-tab="shop" bindtap="onTabSwitch">
         积分商城
       </view>
@@ -91,37 +88,6 @@
         </view>
       </view>
       <view class="empty" wx:if="{{myDeals.length === 0}}">暂无发布记录</view>
-    </view>
-
-    <!-- 我的订阅 -->
-    <view class="subscription-panel" wx:if="{{activeTab === 'subscription'}}">
-      <!-- 功能提示气泡 -->
-      <view class="subscribe-tip-bubble" wx:if="{{showSubscribeTip}}">
-        💡 点击分类即可订阅，开启通知后每天 18:00 收到新优惠推送
-      </view>
-
-      <!-- 开启通知按钮 -->
-      <view class="notify-section">
-        <view class="notify-desc">开启后每天 18:00 推送订阅分类的新优惠</view>
-        <button wx:if="{{!notifyEnabled}}" class="btn-notify" bindtap="onEnableNotify">🔔 开启通知</button>
-        <view wx:else class="notify-enabled-badge">✅ 已开启</view>
-      </view>
-
-      <!-- 分类列表 -->
-      <view class="category-grid">
-        <view
-          wx:for="{{allCategories}}"
-          wx:key="_id"
-          class="category-item {{subscribedMap[item._id] ? 'subscribed' : ''}}"
-          data-id="{{item._id}}"
-          bindtap="onCategoryToggle"
-        >
-          <view class="category-icon">{{item.icon}}</view>
-          <view class="category-name">{{item.name}}</view>
-          <view class="subscribed-badge" wx:if="{{subscribedMap[item._id]}}">✓</view>
-        </view>
-      </view>
-      <view class="empty" wx:if="{{allCategories.length === 0}}">分类加载中...</view>
     </view>
 
     <!-- 积分商城 -->

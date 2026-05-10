@@ -1,5 +1,17 @@
 const { call } = require('../../utils/api')
 
+const TMPL_ID = 'c4TmLnyx1mijGIvaLT3AMjcnt6wemKnexyli4hk5O48'
+
+function _toMap(arr) {
+  const map = {}
+  for (const id of arr) map[id] = true
+  return map
+}
+
+function _subscribedCats(categories, ids) {
+  return categories.filter(c => ids.includes(c._id))
+}
+
 Page({
   data: {
     categories: [],
@@ -9,14 +21,42 @@ Page({
     loading: false,
     page: 1,
     hasMore: true,
+    subscribedIds: [],
+    subscribedMap: {},
+    subscribedCategories: [],  // 已订阅分类对象数组，用于胶囊栏
   },
 
   async onLoad() {
+    let categories = []
     try {
-      const categories = await call('getCategories')
-      this.setData({ categories: categories.filter(c => c.name !== '全部') })
+      const res = await call('getCategories')
+      categories = res.filter(c => c.name !== '全部')
+      this.setData({ categories })
     } catch (err) {
       console.error('getCategories failed', err)
+    }
+    const app = getApp()
+    const user = app.globalData.userInfo
+    if (user) {
+      const ids = user.subscribed_categories || []
+      this.setData({
+        subscribedIds: ids,
+        subscribedMap: _toMap(ids),
+        subscribedCategories: _subscribedCats(categories, ids),
+      })
+    }
+  },
+
+  onShow() {
+    const app = getApp()
+    const user = app.globalData.userInfo
+    if (user) {
+      const ids = user.subscribed_categories || []
+      this.setData({
+        subscribedIds: ids,
+        subscribedMap: _toMap(ids),
+        subscribedCategories: _subscribedCats(this.data.categories, ids),
+      })
     }
   },
 
@@ -57,6 +97,78 @@ Page({
       console.error('searchDeals failed', err)
     } finally {
       this.setData({ loading: false })
+    }
+  },
+
+  async onCategorySubscribeTap(e) {
+    const cat = e.currentTarget.dataset.cat
+    const id = cat._id
+    const app = getApp()
+    if (!app.globalData.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      return
+    }
+    // 必须在 await 之前调用，否则脱离用户点击上下文，弹窗不会出现
+    wx.requestSubscribeMessage({ tmplIds: [TMPL_ID], fail: () => {} })
+    try {
+      const res = await call('subscribeCategory', { categoryId: id, action: 'subscribe' })
+      const newIds = res.subscribed_categories || []
+      app.globalData.userInfo.subscribed_categories = newIds
+      this.setData({
+        subscribedIds: newIds,
+        subscribedMap: _toMap(newIds),
+        subscribedCategories: _subscribedCats(this.data.categories, newIds),
+      })
+      wx.showToast({ title: '订阅成功', icon: 'success' })
+    } catch {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
+    }
+  },
+
+  async onCategoryLongPress(e) {
+    const cat = e.currentTarget.dataset.cat
+    const id = cat._id
+    const app = getApp()
+    if (!app.globalData.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' })
+      return
+    }
+    const isSubscribed = this.data.subscribedIds.includes(id)
+    const action = isSubscribed ? 'unsubscribe' : 'subscribe'
+    if (action === 'subscribe') {
+      wx.requestSubscribeMessage({ tmplIds: [TMPL_ID], fail: () => {} })
+    }
+    try {
+      const res = await call('subscribeCategory', { categoryId: id, action })
+      const newIds = res.subscribed_categories || []
+      app.globalData.userInfo.subscribed_categories = newIds
+      this.setData({
+        subscribedIds: newIds,
+        subscribedMap: _toMap(newIds),
+        subscribedCategories: _subscribedCats(this.data.categories, newIds),
+      })
+      wx.showToast({ title: isSubscribed ? '已取消订阅' : '订阅成功', icon: 'success' })
+    } catch {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
+    }
+  },
+
+  async onCapsuleRemove(e) {
+    const { id } = e.currentTarget.dataset
+    const app = getApp()
+    if (!app.globalData.userInfo) return
+    try {
+      const res = await call('subscribeCategory', { categoryId: id, action: 'unsubscribe' })
+      const newIds = res.subscribed_categories || []
+      app.globalData.userInfo.subscribed_categories = newIds
+      this.setData({
+        subscribedIds: newIds,
+        subscribedMap: _toMap(newIds),
+        subscribedCategories: _subscribedCats(this.data.categories, newIds),
+      })
+      wx.showToast({ title: '已取消订阅', icon: 'success' })
+    } catch {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
     }
   },
 

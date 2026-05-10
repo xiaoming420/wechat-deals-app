@@ -36,9 +36,6 @@
 .nickname-input { font-size: 32rpx; font-weight: bold; color: var(--white); background: transparent; border: none; padding: 0; width: 280rpx; }
 .nickname-placeholder { color: rgba(255,255,255,0.6); font-weight: normal; font-size: 28rpx; }
 
-/* 订阅面板 */
-.subscription-panel { padding: 24rpx; position: relative; }
-
 /* 登录后设置资料弹窗 */
 .setup-modal-mask {
   position: fixed;
@@ -107,55 +104,6 @@
   border: 8rpx solid transparent;
   border-bottom-color: rgba(0,0,0,0.75);
 }
-
-.subscribe-tip-bubble {
-  position: fixed;
-  bottom: 180rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0,0,0,0.75);
-  color: #fff;
-  font-size: 24rpx;
-  padding: 16rpx 28rpx;
-  border-radius: 12rpx;
-  width: 560rpx;
-  text-align: center;
-  z-index: 999;
-  line-height: 1.6;
-}
-
-/* 开启通知区域 */
-.notify-section { background: var(--white); border-radius: var(--radius); padding: 24rpx; margin-bottom: 24rpx; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow); }
-.notify-desc { font-size: 24rpx; color: var(--text-sub); flex: 1; margin-right: 16rpx; }
-.btn-notify { background: var(--primary); color: var(--white); border-radius: 32rpx; font-size: 26rpx; padding: 14rpx 28rpx; white-space: nowrap; }
-
-/* 分类网格 */
-.category-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16rpx; }
-.category-item {
-  background: var(--white);
-  border-radius: var(--radius);
-  padding: 24rpx 16rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8rpx;
-  box-shadow: var(--shadow);
-  position: relative;
-  border: 2rpx solid transparent;
-}
-.category-item.subscribed { border-color: var(--primary); background: var(--primary-light); }
-.category-icon { font-size: 48rpx; }
-.category-name { font-size: 24rpx; color: var(--text-main); text-align: center; }
-.subscribed-badge {
-  position: absolute;
-  top: 8rpx;
-  right: 12rpx;
-  color: var(--primary);
-  font-size: 22rpx;
-  font-weight: bold;
-}
-
-.notify-enabled-badge { color: var(--success); font-size: 26rpx; font-weight: bold; }
 
 .points-row { font-size: 22rpx; color: rgba(255,255,255,0.85); margin-top: 4rpx; }
 .admin-entry { text-align: center; padding: 32rpx; font-size: 26rpx; color: var(--text-sub); }

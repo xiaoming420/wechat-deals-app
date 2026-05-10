@@ -15,3 +15,12 @@
 .deal-meta { font-size: 22rpx; color: var(--text-sub); margin-top: 6rpx; }
 .deal-discount { background: #fff0e8; color: var(--primary); font-weight: bold; font-size: 24rpx; padding: 6rpx 14rpx; border-radius: 8rpx; flex-shrink: 0; }
 .no-more, .no-result { text-align: center; color: var(--text-sub); padding: 40rpx; }
+.category-item.subscribed { background: var(--primary-light); }
+
+/* 已订阅胶囊栏 */
+.subscribed-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; padding: 16rpx 24rpx; background: var(--white); border-bottom: 1rpx solid var(--border); }
+.subscribed-bar-label { font-size: 22rpx; color: var(--text-sub); flex-shrink: 0; }
+.subscribed-capsule { display: flex; align-items: center; background: var(--primary-light); border: 1rpx solid var(--primary); border-radius: 32rpx; padding: 6rpx 16rpx; gap: 8rpx; }
+.capsule-name { font-size: 24rpx; color: var(--primary); }
+.capsule-remove { font-size: 28rpx; color: var(--primary); line-height: 1; padding: 0 4rpx; }
+.cat-subscribe-btn { font-size: 20rpx; color: var(--text-sub); margin-top: 6rpx; }
