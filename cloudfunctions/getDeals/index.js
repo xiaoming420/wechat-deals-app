@@ -30,7 +30,10 @@ exports.main = async (event) => {
 
     if (event.savedByMe) {
       const { data: user } = await db.collection('users').doc(OPENID).get()
-      query._id = _.in((user && user.saved_deals) || [])
+      const savedIds = (user && user.saved_deals) || []
+      // 空收藏直接返回，避免 _.in([]) 行为不可预期
+      if (savedIds.length === 0) return { deals: [], hasMore: false }
+      query._id = _.in(savedIds)
       delete query.status
     } else if (event.publishedByMe) {
       query.created_by = OPENID

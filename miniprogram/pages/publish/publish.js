@@ -38,12 +38,18 @@ Page({
   async onChooseImage() {
     const res = await wx.chooseMedia({ count: 3, mediaType: ['image'], sizeType: ['compressed'] })
     this.setData({ uploading: true })
-    const urls = await Promise.all(res.tempFiles.map(async (file) => {
-      const name = `deals/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
-      const uploadRes = await wx.cloud.uploadFile({ cloudPath: name, filePath: file.tempFilePath })
-      return uploadRes.fileID
-    }))
-    this.setData({ 'form.images': [...this.data.form.images, ...urls], uploading: false })
+    try {
+      const urls = await Promise.all(res.tempFiles.map(async (file) => {
+        const name = `deals/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+        const uploadRes = await wx.cloud.uploadFile({ cloudPath: name, filePath: file.tempFilePath })
+        return uploadRes.fileID
+      }))
+      this.setData({ 'form.images': [...this.data.form.images, ...urls] })
+    } catch {
+      wx.showToast({ title: '图片上传失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ uploading: false })
+    }
   },
 
   onRemoveImage(e) {
@@ -60,22 +66,31 @@ Page({
     const today = new Date().toISOString().slice(0, 10)
     if (this.data.form.expire_at && this.data.form.expire_at < today) return wx.showToast({ title: '有效期不能早于今天', icon: 'none' })
     this.setData({ submitting: true })
-    const res = await call('publishDeal', this.data.form)
-    this.setData({ submitting: false })
-    if (res.warning) {
-      wx.showModal({
-        title: '提示', content: res.warning,
-        success: async (modal) => {
-          if (modal.confirm) {
-            await call('publishDeal', { ...this.data.form, force: true })
-            wx.showToast({ title: '提交成功，等待审核', icon: 'success' })
-            wx.navigateBack()
+    try {
+      const res = await call('publishDeal', this.data.form)
+      if (res.warning) {
+        wx.showModal({
+          title: '提示', content: res.warning,
+          success: async (modal) => {
+            if (modal.confirm) {
+              try {
+                await call('publishDeal', { ...this.data.form, force: true })
+                wx.showToast({ title: '提交成功，等待审核', icon: 'success' })
+                wx.navigateBack()
+              } catch {
+                wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+              }
+            }
           }
-        }
-      })
-    } else if (res.success) {
-      wx.showToast({ title: '提交成功，等待审核', icon: 'success' })
-      wx.navigateBack()
+        })
+      } else if (res.success) {
+        wx.showToast({ title: '提交成功，等待审核', icon: 'success' })
+        wx.navigateBack()
+      }
+    } catch {
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ submitting: false })
     }
   },
 })

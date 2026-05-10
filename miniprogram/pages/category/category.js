@@ -12,8 +12,12 @@ Page({
   },
 
   async onLoad() {
-    const categories = await call('getCategories')
-    this.setData({ categories: categories.filter(c => c.name !== '全部') })
+    try {
+      const categories = await call('getCategories')
+      this.setData({ categories: categories.filter(c => c.name !== '全部') })
+    } catch (err) {
+      console.error('getCategories failed', err)
+    }
   },
 
   onLevel1Tap(e) {
@@ -38,17 +42,22 @@ Page({
     if (this.data.loading) return
     this.setData({ loading: true })
     const page = reset ? 1 : this.data.page
-    const res = await call('getDeals', {
-      category1: this.data.activeLevel1 ? this.data.activeLevel1.name : '',
-      keyword: this.data.keyword,
-      page, pageSize: 20,
-    })
-    this.setData({
-      deals: reset ? res.deals : [...this.data.deals, ...res.deals],
-      page: page + 1,
-      hasMore: res.hasMore,
-      loading: false,
-    })
+    try {
+      const res = await call('getDeals', {
+        category1: this.data.activeLevel1 ? this.data.activeLevel1.name : '',
+        keyword: this.data.keyword,
+        page, pageSize: 20,
+      })
+      this.setData({
+        deals: reset ? res.deals : [...this.data.deals, ...res.deals],
+        page: page + 1,
+        hasMore: res.hasMore,
+      })
+    } catch (err) {
+      console.error('searchDeals failed', err)
+    } finally {
+      this.setData({ loading: false })
+    }
   },
 
   onDealTap(e) { wx.navigateTo({ url: `/pages/detail/detail?id=${e.currentTarget.dataset.id}` }) },

@@ -19,12 +19,16 @@ Page({
 
   _cardWidth: 0,             // 计算后缓存，非响应式
 
-  async onLoad() {
+  async onLoad(options) {
     const { windowWidth } = wx.getSystemInfoSync()
     this._cardWidth = (windowWidth - SIDE_PADDING * 2 - GUTTER) / 2
     this._leftHeight = 0
     this._rightHeight = 0
     await this.loadCategories()
+    // 支持从分类页携带参数跳转（category1 / category2）
+    if (options.category1) {
+      this.setData({ activeCategory: decodeURIComponent(options.category1) })
+    }
     await this.loadDeals(true)
   },
 

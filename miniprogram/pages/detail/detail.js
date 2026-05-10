@@ -1,6 +1,15 @@
 const { call } = require('../../utils/api')
 const { ensureLogin } = require('../../utils/auth')
 
+/** 将 Date 对象 / ISO 字符串格式化为 MM-DD HH:mm */
+function formatTime(raw) {
+  if (!raw) return ''
+  const d = raw instanceof Date ? raw : new Date(raw)
+  if (isNaN(d.getTime())) return ''
+  const pad = n => String(n).padStart(2, '0')
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 Page({
   data: {
     deal: null,
@@ -16,7 +25,8 @@ Page({
     const userInfo = app.globalData.userInfo
     const isSaved = userInfo ? (userInfo.saved_deals || []).includes(options.id) : false
     this.setData({ deal, isSaved })
-    const comments = await call('getComments', { dealId: options.id })
+    const rawComments = await call('getComments', { dealId: options.id })
+    const comments = (rawComments || []).map(c => ({ ...c, created_at: formatTime(c.created_at) }))
     this.setData({ comments })
   },
 
@@ -27,8 +37,8 @@ Page({
     wx.showToast({ title: res.saved ? '已收藏' : '已取消收藏', icon: 'success' })
   },
 
-  onShare() {
-    return { title: this.data.deal.title, path: `/pages/detail/detail?id=${this.data.deal._id}` }
+  onShareAppMessage() {
+    return { title: this.data.deal?.title, path: `/pages/detail/detail?id=${this.data.deal?._id}` }
   },
 
   onCommentInput(e) { this.setData({ commentInput: e.detail.value }) },
@@ -40,7 +50,8 @@ Page({
     this.setData({ submittingComment: true })
     try {
       await call('addComment', { dealId: this.data.deal._id, content: this.data.commentInput })
-      const comments = await call('getComments', { dealId: this.data.deal._id })
+      const rawComments = await call('getComments', { dealId: this.data.deal._id })
+      const comments = (rawComments || []).map(c => ({ ...c, created_at: formatTime(c.created_at) }))
       this.setData({ comments, commentInput: '' })
       wx.showToast({ title: '评论成功', icon: 'success' })
     } catch {
