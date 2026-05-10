@@ -5,6 +5,7 @@
     "pages/publish/publish",
     "pages/profile/profile",
     "pages/detail/detail",
+    "pages/user/user",
     "pages/admin/admin"
   ],
   "tabBar": {

@@ -24,6 +24,7 @@ Page({
 
   async onLoad(options) {
     const deal = await call('getDealDetail', { id: options.id })
+    if (deal) deal.created_at_fmt = formatTime(deal.created_at)
     const app = getApp()
     const userInfo = app.globalData.userInfo
     const isSaved = userInfo ? (userInfo.saved_deals || []).includes(options.id) : false
@@ -43,6 +44,12 @@ Page({
 
   onShareAppMessage() {
     return { title: this.data.deal?.title, path: `/pages/detail/detail?id=${this.data.deal?._id}` }
+  },
+
+  onAuthorTap() {
+    const id = this.data.deal?.created_by
+    if (!id) return
+    wx.navigateTo({ url: `/pages/user/user?id=${id}` })
   },
 
   async onDelete() {

@@ -29,6 +29,8 @@ def parse_deal(raw: dict) -> dict:
         'expire_at': '',
         'source': 'smzdm',
         'source_url': raw.get('article_url', ''),
+        'author_nickname': '优惠君',
+        'author_avatar': 'cloud://cloud1-6gevfgkbd6d143ea.636c-cloud1-6gevfgkbd6d143ea-1421129188/avatars/ou4JO5a64Fz5EeKnVKjvD12NrqAE.jpeg',
         'status': 'approved',
         'created_by': 'system',
         'created_at': datetime.utcnow().isoformat(),

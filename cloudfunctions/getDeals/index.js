@@ -66,6 +66,27 @@ exports.main = async (event) => {
       }
     })
 
+    // 批量查询发布者用户信息，合并到 deal 对象
+    // 已有 author_nickname 的帖子（如爬虫导入数据）无需再查
+    const openids = [...new Set(
+      result.filter(d => !d.author_nickname && d.created_by && d.created_by !== 'system')
+            .map(d => d.created_by)
+    )]
+    const userMap = {}
+    if (openids.length > 0) {
+      const { data: users } = await db.collection('users')
+        .where({ _id: _.in(openids) })
+        .field({ _id: true, nickname: true, avatar: true })
+        .get()
+      users.forEach(u => { userMap[u._id] = u })
+    }
+    result.forEach(d => {
+      if (d.author_nickname) return  // 已有昵称（爬虫数据）直接跳过
+      const u = userMap[d.created_by]
+      d.author_nickname = (u && u.nickname) || '匿名用户'
+      d.author_avatar = (u && u.avatar) || ''
+    })
+
     return { deals: result, hasMore: normalDeals.length === pageSize }
   } catch (err) {
     return { error: err.message, deals: [], hasMore: false }

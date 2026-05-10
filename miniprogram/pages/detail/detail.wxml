@@ -9,6 +9,12 @@
   </view>
 
   <view class="info-card">
+    <view class="author-row" wx:if="{{deal.author_nickname}}" bindtap="onAuthorTap">
+      <image wx:if="{{deal.author_avatar}}" class="author-avatar" src="{{deal.author_avatar}}" mode="aspectFill"/>
+      <view wx:else class="author-avatar-placeholder">👤</view>
+      <text class="author-name">{{deal.author_nickname}}</text>
+      <text class="author-time" wx:if="{{deal.created_at_fmt}}">· {{deal.created_at_fmt}}</text>
+    </view>
     <view class="title">{{deal.title}}</view>
     <view class="discount-label" wx:if="{{deal.discount_label}}">{{deal.discount_label}}</view>
     <view class="meta">
@@ -34,8 +40,13 @@
     </view>
     <view class="comment-list">
       <view wx:for="{{comments}}" wx:key="_id" class="comment-item">
+        <view class="comment-author-row">
+          <image wx:if="{{item.author_avatar}}" class="comment-avatar" src="{{item.author_avatar}}" mode="aspectFill"/>
+          <view wx:else class="comment-avatar-placeholder">👤</view>
+          <text class="comment-author-name">{{item.author_nickname || '匿名用户'}}</text>
+          <text class="comment-time">{{item.created_at}}</text>
+        </view>
         <view class="comment-content">{{item.content}}</view>
-        <view class="comment-time">{{item.created_at}}</view>
       </view>
       <view wx:if="{{comments.length === 0}}" class="no-comment">暂无评论，快来抢沙发</view>
     </view>

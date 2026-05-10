@@ -1,0 +1,9 @@
+{
+  "name": "migrateSystemDeals",
+  "version": "1.0.0",
+  "description": "一次性迁移：给 created_by=system 的帖子补充 author_nickname/author_avatar",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

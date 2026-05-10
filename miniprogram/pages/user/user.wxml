@@ -1,0 +1,36 @@
+<view class="container" wx:if="{{!loading && user}}">
+  <!-- 用户信息头部 -->
+  <view class="profile-header">
+    <image wx:if="{{user.avatar}}" class="avatar" src="{{user.avatar}}" mode="aspectFill"/>
+    <view wx:else class="avatar-placeholder">👤</view>
+    <view class="user-info">
+      <view class="nickname">{{user.nickname}}</view>
+      <view class="badge" wx:if="{{user.badgeLabel}}">{{user.badgeLabel}}</view>
+      <view class="deal-count">共发布 {{deals.length}} 条优惠</view>
+    </view>
+  </view>
+
+  <!-- 帖子列表 -->
+  <view class="section-title">发布的优惠</view>
+  <view class="deal-list">
+    <view
+      wx:for="{{deals}}"
+      wx:key="_id"
+      class="deal-item"
+      data-id="{{item._id}}"
+      bindtap="onDealTap"
+    >
+      <image wx:if="{{item.images && item.images[0]}}" class="deal-img" src="{{item.images[0]}}" mode="aspectFill"/>
+      <view class="deal-body">
+        <view class="deal-title">{{item.title}}</view>
+        <view class="deal-meta">
+          <text class="deal-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</text>
+          <text class="deal-category">{{item.category1}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{deals.length === 0}}">暂无发布记录</view>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">加载中...</view>

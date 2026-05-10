@@ -24,12 +24,16 @@ Page({
     this._cardWidth = (windowWidth - SIDE_PADDING * 2 - GUTTER) / 2
     this._leftHeight = 0
     this._rightHeight = 0
-    await this.loadCategories()
+    // 并行加载分类和内容，不再串行等待
+    const [_] = await Promise.all([
+      this.loadCategories(),
+      this.loadDeals(true),
+    ])
     // 支持从分类页携带参数跳转（category1 / category2）
     if (options.category1) {
       this.setData({ activeCategory: decodeURIComponent(options.category1) })
+      this.loadDeals(true)
     }
-    await this.loadDeals(true)
   },
 
   async loadCategories() {
@@ -57,7 +61,7 @@ Page({
         this._rightHeight = 0
         this.setData({ leftColumn: [], rightColumn: [], deals: [] })
       }
-      await this._distributeDeals(newDeals)
+      this._distributeDeals(newDeals)
       this.setData({
         deals: reset ? newDeals : [...this.data.deals, ...newDeals],
         page: page + 1,
@@ -78,25 +82,18 @@ Page({
     }
   },
 
-  async _distributeDeals(newDeals) {
+  _distributeDeals(newDeals) {
     const cardWidth = this._cardWidth
-
-    const heights = await Promise.all(newDeals.map(async (deal) => {
-      if (!deal.images || !deal.images.length) return cardWidth
-      try {
-        const info = await new Promise((resolve, reject) =>
-          wx.getImageInfo({ src: deal.images[0], success: resolve, fail: reject })
-        )
-        return cardWidth * info.height / info.width
-      } catch {
-        return cardWidth
-      }
-    }))
+    // 用固定默认比例（4:3）估算图片高度，不等待 getImageInfo 网络请求
+    const DEFAULT_IMG_RATIO = 4 / 3
 
     const left = [...this.data.leftColumn]
     const right = [...this.data.rightColumn]
-    newDeals.forEach((deal, i) => {
-      const cardHeight = heights[i] + CARD_TEXT_HEIGHT
+    newDeals.forEach((deal) => {
+      const imgHeight = (deal.images && deal.images.length)
+        ? cardWidth / DEFAULT_IMG_RATIO
+        : 0
+      const cardHeight = imgHeight + CARD_TEXT_HEIGHT
       if (this._leftHeight <= this._rightHeight) {
         left.push({ ...deal, cardHeight })
         this._leftHeight += cardHeight
@@ -132,6 +129,12 @@ Page({
   onDealTap(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({ url: `/pages/detail/detail?id=${id}` })
+  },
+
+  onAuthorTap(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.navigateTo({ url: `/pages/user/user?id=${id}` })
   },
 
   onReachBottom() {

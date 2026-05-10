@@ -44,6 +44,11 @@
         <view class="wf-info">
           <view class="wf-title">{{item.title}}</view>
           <view class="wf-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+          <view class="wf-author" wx:if="{{item.author_nickname}}" catchtap="onAuthorTap" data-id="{{item.created_by}}">
+            <image wx:if="{{item.author_avatar}}" class="wf-avatar" src="{{item.author_avatar}}" mode="aspectFill"/>
+            <view wx:else class="wf-avatar-placeholder">👤</view>
+            <text class="wf-author-name">{{item.author_nickname}}</text>
+          </view>
         </view>
       </view>
     </view>
@@ -63,6 +68,11 @@
         <view class="wf-info">
           <view class="wf-title">{{item.title}}</view>
           <view class="wf-label" wx:if="{{item.discount_label}}">{{item.discount_label}}</view>
+          <view class="wf-author" wx:if="{{item.author_nickname}}" catchtap="onAuthorTap" data-id="{{item.created_by}}">
+            <image wx:if="{{item.author_avatar}}" class="wf-avatar" src="{{item.author_avatar}}" mode="aspectFill"/>
+            <view wx:else class="wf-avatar-placeholder">👤</view>
+            <text class="wf-author-name">{{item.author_nickname}}</text>
+          </view>
         </view>
       </view>
     </view>
