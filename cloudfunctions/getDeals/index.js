@@ -40,22 +40,22 @@ exports.main = async (event) => {
       delete query.status
     }
 
-    // 普通内容（按 sort 参数排序）
+    // 普通内容 + 推广内容并行查询
     const sortField = sort === 'hottest' ? 'hot_score' : 'created_at'
-    const { data: normalDeals } = await db.collection('deals')
-      .where({ ...query, is_promoted: _.neq(true) })
-      .orderBy(sortField, 'desc')
-      .orderBy('created_at', 'desc')
-      .skip(skip)
-      .limit(pageSize)
-      .get()
-
-    // 推广内容
-    const { data: promotedDeals } = await db.collection('deals')
-      .where({ ...query, is_promoted: true })
-      .orderBy('promoted_rank', 'desc')
-      .limit(5)
-      .get()
+    const [{ data: normalDeals }, { data: promotedDeals }] = await Promise.all([
+      db.collection('deals')
+        .where({ ...query, is_promoted: _.neq(true) })
+        .orderBy(sortField, 'desc')
+        .orderBy('created_at', 'desc')
+        .skip(skip)
+        .limit(pageSize)
+        .get(),
+      db.collection('deals')
+        .where({ ...query, is_promoted: true })
+        .orderBy('promoted_rank', 'desc')
+        .limit(5)
+        .get()
+    ])
 
     // 每5条普通内容插入1条推广内容
     const result = []

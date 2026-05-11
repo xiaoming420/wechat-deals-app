@@ -52,7 +52,7 @@ Page({
       const res = await call('getDeals', {
         category1: this.data.activeCategory === '全部' ? '' : this.data.activeCategory,
         page,
-        pageSize: 20,
+        pageSize: 10,
         sort: this.data.sortBy,
       })
       const newDeals = res.deals || []

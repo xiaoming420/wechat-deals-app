@@ -38,7 +38,7 @@
         bindtap="onDealTap"
       >
         <view class="wf-img-wrap">
-          <image src="{{item.images && item.images[0] || ''}}" mode="widthFix" class="wf-img"/>
+          <image src="{{item.images && item.images[0] || ''}}" mode="widthFix" class="wf-img" lazy-load/>
           <view class="wf-promoted" wx:if="{{item.is_promoted}}">推广</view>
         </view>
         <view class="wf-info">
@@ -62,7 +62,7 @@
         bindtap="onDealTap"
       >
         <view class="wf-img-wrap">
-          <image src="{{item.images && item.images[0] || ''}}" mode="widthFix" class="wf-img"/>
+          <image src="{{item.images && item.images[0] || ''}}" mode="widthFix" class="wf-img" lazy-load/>
           <view class="wf-promoted" wx:if="{{item.is_promoted}}">推广</view>
         </view>
         <view class="wf-info">
