@@ -5,3 +5,14 @@ pytest==8.1.1
 python-dotenv==1.0.1
 tencentcloud-sdk-python==3.0.1106
 pyyaml==6.0.1
+
+# === chrome_ext_clicker 依赖（小红书 UI 自动化） ===
+pyautogui>=0.9.54
+pygetwindow>=0.0.9
+Pillow>=10.0.0
+opencv-python>=4.8.0
+numpy>=1.24.0
+pytesseract>=0.3.10
+pytweening>=1.0.7
+# Windows 专用（win32gui 等）
+pywin32>=306; sys_platform == "win32"

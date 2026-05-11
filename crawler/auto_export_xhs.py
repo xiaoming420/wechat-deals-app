@@ -1,5 +1,8 @@
 """
-用 AppleScript 控制真实 Chrome，触发小红书导出插件导出 JSON，再导入数据库。
+[macOS 版] 用 AppleScript 控制真实 Chrome，触发小红书导出插件导出 JSON，再导入数据库。
+
+注意：此脚本仅适用于 macOS。Windows 用户请使用 xhs_ui_crawler.py，
+它基于 chrome_ext_clicker 实现跨平台 UI 自动化。
 
 用法:
   ./venv/bin/python auto_export_xhs.py [url1] [url2] ...

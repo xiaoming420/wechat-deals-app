@@ -3,3 +3,11 @@ xiaohongshu:
     - https://www.xiaohongshu.com/user/profile/59755e9c50c4b44053bb8d92?xsec_token=ABNJswkIZbV0l3pnXsIo-AmknuQGeobEMlpCj30bEvV7s=&xsec_source=pc_feed
     - https://www.xiaohongshu.com/user/profile/5c20bf24000000000501ec95?xsec_token=AB_40OiwAJunLZCxIQ5WGexX-NtMgF0u-dP-1Tl6cTkaE%3D&xsec_source=pc_search
   max_posts_per_account: 20
+
+# 小红书 UI 自动化采集（基于 chrome_ext_clicker）
+# 仅在 Windows 桌面环境可用，需先在 Chrome 中打开小红书页面
+xiaohongshu_ui:
+  enabled: false              # 设为 true 启用定时任务
+  max_notes: 20               # 每次最多采集笔记数
+  mode: cv                    # 检测模式：cv（OpenCV 视觉）或 grid（网格盲点击）
+  interval_hours: 4           # 定时执行间隔（小时）

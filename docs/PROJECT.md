@@ -13,7 +13,7 @@
 |------|------|
 | 前端 | 微信小程序（原生 WXML/WXSS/JS） |
 | 后端 | 微信云开发（云函数 + 云数据库 + 云存储） |
-| 数据采集 | Python 爬虫（Playwright） |
+| 数据采集 | Python 爬虫（Playwright）+ UI 自动化（chrome_ext_clicker） |
 | 运行时 | Node.js（云函数）、Python 3.x（爬虫） |
 
 ### 核心功能
@@ -67,17 +67,34 @@ wechat-deals-app/
 │   ├── updateDeal/               # 爬虫专用：按 source_url 更新字段
 │   ├── getExistingUrls/          # 爬虫专用：查询已存在的 source_url
 │   └── migrateSystemDeals/       # 运维脚本：补全系统帖子作者信息
-├── crawler/                      # Python 爬虫
-│   ├── smzdm.py                  # 什么值得买爬虫
-│   ├── xiaohongshu.py            # 小红书爬虫（略）
-│   ├── main.py                   # 爬虫入口
+├── crawler/                      # Python 爬虫 & UI 自动化
+│   ├── smzdm.py                  # 什么值得买爬虫（Playwright）
+│   ├── xiaohongshu.py            # 小红书爬虫（Playwright）
+│   ├── xhs_ui_crawler.py         # 小红书 UI 自动化爬虫（chrome_ext_clicker）
+│   ├── main.py                   # 调度入口（集成三种采集方式）
 │   ├── db.py                     # 云函数调用封装
 │   ├── dedup.py                  # 去重逻辑
 │   ├── import_xhs_json.py        # 小红书 JSON 导入工具
-│   ├── auto_export_xhs.py        # 小红书自动导出工具
+│   ├── auto_export_xhs.py        # 小红书自动导出工具（macOS 版）
 │   ├── config.yaml               # 爬虫配置
 │   ├── requirements.txt          # Python 依赖
-│   └── cookies.json              # 登录 Cookie（本地，不提交）
+│   ├── cookies.json              # 登录 Cookie（本地，不提交）
+│   ├── templates/                # UI 自动化用模板图片
+│   │   └── xhs_export_btn.png    # 小红书导出按钮截图
+│   └── chrome_ext_clicker/       # Chrome 扩展 UI 自动化核心库
+│       ├── __init__.py           # 公共 API（懒加载）
+│       ├── clicker.py            # ChromeExtensionClicker 主 Facade
+│       ├── browser.py            # Chrome 窗口发现/激活
+│       ├── toolbar.py            # 工具栏 + 拼图菜单点击
+│       ├── popup.py              # popup 检测 + 交互
+│       ├── extensions.py         # manifest 解析 + 扩展名匹配
+│       ├── platform_paths.py     # 跨平台路径解析
+│       ├── image_match.py        # OpenCV 多尺度模板匹配
+│       ├── ocr.py                # pytesseract OCR 封装
+│       ├── humanize.py           # 反检测/拟人化输入
+│       ├── config.py             # Config 配置数据类
+│       ├── exceptions.py         # 自定义异常体系
+│       └── cli.py                # 命令行接口
 └── docs/
     ├── PROJECT.md                # 本文档
     └── categories-init.json      # 分类初始化数据（NDJSON 格式）
