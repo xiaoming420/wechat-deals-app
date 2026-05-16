@@ -52,7 +52,7 @@
   },
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
-  "description": "微信优惠小程序",
+  "description": "淘惠发现家 - 优惠信息聚合小程序",
   "simulatorPluginLibVersion": {},
   "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
 }

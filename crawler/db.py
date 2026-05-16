@@ -84,10 +84,11 @@ class CloudDB:
             raise RuntimeError(f'更新 images 失败: {result}')
         return result.get('matched', 0)
 
-    def upload_image(self, image_url: str, cloud_path: str) -> str:
+    def upload_image(self, image_url: str, cloud_path: str, referer: str = '') -> str:
         """
         下载图片并上传到微信云存储，返回 cloud:// 文件 ID。
         cloud_path: 云存储路径，如 'deals/xhs_abc123.jpg'
+        referer: 下载图片时携带的 Referer 头（用于绕过防盗链）
         """
         token = self._get_access_token()
 
@@ -110,12 +111,15 @@ class CloudDB:
         file_id = upload_info['file_id']
         cos_file_id = upload_info.get('cos_file_id', '')
 
-        # 第二步：下载原图（不带 Referer，避免触发小红书 CDN 风控）
+        # 第二步：下载原图（携带 Referer 绕过防盗链）
+        download_headers = {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+        }
+        if referer:
+            download_headers['Referer'] = referer
         img_resp = requests.get(
             image_url,
-            headers={
-                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-            },
+            headers=download_headers,
             timeout=20,
         )
         img_resp.raise_for_status()

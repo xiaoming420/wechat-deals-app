@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 db = CloudDB()
 smzdm_crawler = SmzdmCrawler()
-iqnew_crawler = IqnewCrawler()
+iqnew_crawler = IqnewCrawler(db=db)
 
 # 从 config.yaml 读取小红书账号列表
 _config = load_config()
@@ -69,18 +69,29 @@ def run_xiaohongshu():
 
 
 def run_iqnew():
-    """抓取爱Q生活网优惠活动，去重后写入云数据库。"""
+    """抓取爱Q生活网优惠活动，新条目写入、已有条目更新图片。"""
     logger.info('开始抓取爱Q生活网...')
     try:
         deals = iqnew_crawler.fetch_deals(max_pages=2)
         existing_urls = db.get_existing_urls('iqnew')
         new_count = 0
+        update_count = 0
         for deal in deals:
-            if not is_duplicate(deal['source_url'], existing_urls):
+            if is_duplicate(deal['source_url'], existing_urls):
+                if deal['images']:
+                    try:
+                        db.update_deal_images(deal['source_url'], deal['images'])
+                        update_count += 1
+                    except Exception as e:
+                        logger.warning(f'更新图片失败: {deal["title"][:20]} - {e}')
+                continue
+            try:
                 db.insert_deal(deal)
                 existing_urls.add(deal['source_url'])
                 new_count += 1
-        logger.info(f'爱Q生活网抓取完成，新增 {new_count} 条')
+            except Exception as e:
+                logger.warning(f'写入失败: {deal["title"][:20]} - {e}')
+        logger.info(f'爱Q生活网抓取完成，新增 {new_count} 条，更新图片 {update_count} 条')
     except Exception as e:
         logger.error(f'爱Q生活网抓取任务异常: {e}')
 

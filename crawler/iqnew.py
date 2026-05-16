@@ -121,10 +121,11 @@ class IqnewCrawler:
     工作流程：
     1. 抓取列表页（2 页，约 100 条）
     2. 逐个进入详情页，抓取正文内容、图片、分类标签
-    3. 返回完整的 deal 数据列表
+    3. 将图片下载并上传到微信云存储（绕过防盗链）
+    4. 返回完整的 deal 数据列表
     """
 
-    def __init__(self, max_pages: int = 2, fetch_detail: bool = True):
+    def __init__(self, max_pages: int = 2, fetch_detail: bool = True, db=None):
         """
         Parameters
         ----------
@@ -132,9 +133,12 @@ class IqnewCrawler:
             列表页最多抓取几页
         fetch_detail : bool
             是否进入详情页抓取正文和图片（True=完整抓取，False=仅列表）
+        db : CloudDB | None
+            传入 CloudDB 实例后，图片会自动上传到云存储；为 None 时保留原始 URL
         """
         self.max_pages = max_pages
         self.fetch_detail = fetch_detail
+        self.db = db
 
     def fetch_deals(self, max_pages: int = None) -> list:
         """抓取优惠列表 + 详情内容，返回 deal 字典列表。"""
@@ -175,7 +179,14 @@ class IqnewCrawler:
                             detail = self._fetch_detail_page(page, item['source_url'])
                             if detail:
                                 item['description'] = detail.get('description', '')
-                                item['images'] = detail.get('images', [])
+                                raw_images = detail.get('images', [])
+                                # 上传图片到云存储（绕过防盗链）
+                                if raw_images and self.db:
+                                    item['images'] = self._upload_images(
+                                        raw_images, item['source_url']
+                                    )
+                                else:
+                                    item['images'] = raw_images
                                 # 用详情页的分类信息优化分类
                                 if detail.get('site_category'):
                                     item['category1'] = _map_category(
@@ -276,6 +287,29 @@ class IqnewCrawler:
                 continue
 
         return items
+
+    def _upload_images(self, img_urls: list, page_url: str) -> list:
+        """将图片列表下载并上传到云存储，返回 cloud:// fileID 列表。
+
+        使用详情页 URL 作为 Referer，绕过爱Q生活网防盗链检测。
+        上传失败的图片静默跳过，不影响整体流程。
+        """
+        file_ids = []
+        for i, url in enumerate(img_urls):
+            try:
+                # 从 URL 提取扩展名，默认 jpg
+                ext = url.rsplit('.', 1)[-1].lower()
+                if ext not in ('jpg', 'jpeg', 'png', 'gif', 'webp'):
+                    ext = 'jpg'
+                # 用 URL hash 生成唯一文件名，避免重复上传
+                url_hash = abs(hash(url)) % (10 ** 10)
+                cloud_path = f'deals/iqnew_{url_hash}_{i}.{ext}'
+                file_id = self.db.upload_image(url, cloud_path, referer=page_url)
+                file_ids.append(file_id)
+                logger.debug(f'图片上传成功: {url[:50]} -> {file_id}')
+            except Exception as e:
+                logger.warning(f'图片上传失败，跳过: {url[:50]} - {e}')
+        return file_ids
 
     def _fetch_detail_page(self, page, url: str) -> dict:
         """进入详情页，抓取正文内容、图片、分类信息。
@@ -408,8 +442,10 @@ if __name__ == '__main__':
     from db import CloudDB
     from dedup import is_duplicate
 
-    # 1. 抓取
-    crawler = IqnewCrawler(max_pages=args.pages, fetch_detail=not args.no_detail)
+    # 1. 抓取（传入 db 实例以支持图片上传）
+    db = CloudDB()
+    crawler = IqnewCrawler(max_pages=args.pages, fetch_detail=not args.no_detail,
+                           db=None if args.dry_run else db)
     deals = crawler.fetch_deals()
     logger.info(f'抓取完成，共 {len(deals)} 条')
 
@@ -419,15 +455,21 @@ if __name__ == '__main__':
             logger.info(f'  [{d["category1"]}] {d["title"]} | imgs={len(d["images"])}')
     else:
         # 2. 去重 + 写入
-        db = CloudDB()
         existing_urls = db.get_existing_urls('iqnew')
         logger.info(f'数据库已有 {len(existing_urls)} 条 iqnew 记录')
 
         new_count = 0
-        skip_count = 0
+        update_count = 0
         for deal in deals:
             if is_duplicate(deal['source_url'], existing_urls):
-                skip_count += 1
+                # 已存在：仅更新图片（覆盖失效的外链）
+                if deal['images']:
+                    try:
+                        db.update_deal_images(deal['source_url'], deal['images'])
+                        update_count += 1
+                        logger.info(f'  ~ 更新图片: {deal["title"][:30]}')
+                    except Exception as e:
+                        logger.warning(f'  更新图片失败: {deal["title"][:20]} - {e}')
                 continue
             try:
                 _id = db.insert_deal(deal)
@@ -437,4 +479,4 @@ if __name__ == '__main__':
             except Exception as e:
                 logger.warning(f'  写入失败: {deal["title"][:20]} - {e}')
 
-        logger.info(f'完成！新增 {new_count} 条，跳过重复 {skip_count} 条')
+        logger.info(f'完成！新增 {new_count} 条，更新图片 {update_count} 条')
